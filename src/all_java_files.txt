@@ -1,0 +1,1652 @@
+./test/java/fr/ico/gestico/Controllers/Utilisateurs/UtilisateursControllerTest.java
+-e 
+===== FILE: ./test/java/fr/ico/gestico/Controllers/Utilisateurs/UtilisateursControllerTest.java =====
+
+package fr.ico.gestico.Controllers.Utilisateurs;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import fr.ico.gestico.Dto.Utilisateurs.FromWorld.RegisterUtilisateurRequest;
+import fr.ico.gestico.Dto.Utilisateurs.FromWorld.PutUtilisateurRequest;
+import fr.ico.gestico.Models.Utilisateurs.Etudiant;
+import fr.ico.gestico.Models.Utilisateurs.Role;
+import fr.ico.gestico.Models.Utilisateurs.Utilisateur;
+import fr.ico.gestico.Service.Utilisateurs.UtilisateursService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.List;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(UtilisateursController.class)
+@AutoConfigureMockMvc(addFilters = false)
+class UtilisateursControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @MockitoBean
+    private UtilisateursService utilisateursService;
+
+    // Chemin de base défini dans le contrôleur
+    private static final String BASE_URL = "/api/users";
+
+    @Test
+    void getAll_ShouldReturnList() throws Exception {
+        Utilisateur u1 = new Etudiant("Nom", "Prenom", "a@a.com", "pass");
+        when(utilisateursService.findAll()).thenReturn(List.of(u1));
+
+        mockMvc.perform(get(BASE_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].nom").value("Nom"))
+                .andExpect(jsonPath("$[0].mail").value("a@a.com"));
+    }
+
+    @Test
+    void getById_ShouldReturnUser() throws Exception {
+        Etudiant u = new Etudiant("Nom", "Prenom", "a@a.com", "pass");
+        u.setId(1);
+        when(utilisateursService.findById(1)).thenReturn(u);
+
+        mockMvc.perform(get(BASE_URL + "/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1));
+    }
+
+    @Test
+    void postUtilisateur_ShouldReturnCreatedUser() throws Exception {
+        RegisterUtilisateurRequest request = new RegisterUtilisateurRequest(
+                Role.ETUDIANT, "Doe", "John", "john@test.com", "password123"
+        );
+        Etudiant created = new Etudiant("Doe", "John", "john@test.com", "hash");
+
+        when(utilisateursService.postUtilisateur(any(RegisterUtilisateurRequest.class))).thenReturn(created);
+
+        // Attention : Endpoint mappé sur /register dans le contrôleur
+        mockMvc.perform(post(BASE_URL + "/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.mail").value("john@test.com"));
+    }
+
+    @Test
+    void putUtilisateur_ShouldUpdate() throws Exception {
+        PutUtilisateurRequest request = new PutUtilisateurRequest("New", "Name", "new@test.com", "pass");
+        Etudiant updated = new Etudiant("New", "Name", "new@test.com", "hash");
+
+        when(utilisateursService.putUtilisateur(eq(1), any(PutUtilisateurRequest.class))).thenReturn(updated);
+
+        mockMvc.perform(put(BASE_URL + "/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isAccepted()) // Contrôleur renvoie ACCEPTED (202)
+                .andExpect(jsonPath("$.nom").value("New"));
+    }
+
+    @Test
+    void delete_ShouldReturnNoContent() throws Exception {
+        mockMvc.perform(delete(BASE_URL + "/1"))
+                .andExpect(status().isNoContent());
+    }
+}./test/java/fr/ico/gestico/GesticoApplicationTests.java
+-e 
+===== FILE: ./test/java/fr/ico/gestico/GesticoApplicationTests.java =====
+
+package fr.ico.gestico;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class GesticoApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}
+./test/java/fr/ico/gestico/Service/Utilisateurs/UtilisateursServiceTest.java
+-e 
+===== FILE: ./test/java/fr/ico/gestico/Service/Utilisateurs/UtilisateursServiceTest.java =====
+
+package fr.ico.gestico.Service.Utilisateurs;
+
+import fr.ico.gestico.Dto.Utilisateurs.FromWorld.PatchUtilisateurRequest;
+import fr.ico.gestico.Dto.Utilisateurs.FromWorld.PutUtilisateurRequest;
+import fr.ico.gestico.Dto.Utilisateurs.FromWorld.RegisterUtilisateurRequest;
+import fr.ico.gestico.Exception.MailDejaUtiliseException;
+import fr.ico.gestico.Exception.UtilisateurNexistePasException;
+import fr.ico.gestico.Exception.UtilisateurNonTrouveeException;
+import fr.ico.gestico.Models.Utilisateurs.*;
+import fr.ico.gestico.Repository.UtilisateursRepository;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class UtilisateursServiceTest {
+
+    @Mock
+    private UtilisateursRepository utilisateursRepository;
+
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
+    @InjectMocks
+    private UtilisateursService utilisateursService;
+
+    // --- Tests createUser (CORRIGÉS : Plus d'interaction DB) ---
+
+    @Test
+    void createUser_ShouldReturnEtudiant_WhenRoleIsEtudiant() {
+        String rawPwd = "rawPassword";
+        String encodedPwd = "encodedPassword";
+        when(passwordEncoder.encode(rawPwd)).thenReturn(encodedPwd);
+
+        // SUPPRIMÉ : when(utilisateursRepository.save(...))
+
+        Utilisateur result = utilisateursService.createUser(Role.ETUDIANT, "Doe", "John", "john.doe@univ.fr", rawPwd);
+
+        assertNotNull(result);
+        assertInstanceOf(Etudiant.class, result);
+        assertEquals("encodedPassword", result.getHashedPassword());
+
+        // SUPPRIMÉ : verify(utilisateursRepository).save(...)
+    }
+
+    @Test
+    void createUser_ShouldReturnEnseignant_WhenRoleIsEnseignant() {
+        when(passwordEncoder.encode(anyString())).thenReturn("hash");
+
+        Utilisateur result = utilisateursService.createUser(Role.ENSEIGNANT, "Prof", "X", "prof@univ.fr", "pwd");
+
+        assertInstanceOf(Enseignant.class, result);
+    }
+
+    @Test
+    void createUser_ShouldReturnGestionnaire_WhenRoleIsGestionnaire() {
+        when(passwordEncoder.encode(anyString())).thenReturn("hash");
+
+        Utilisateur result = utilisateursService.createUser(Role.GESTIONNAIRE, "Gest", "Y", "gest@univ.fr", "pwd");
+
+        assertInstanceOf(Gestionnaire.class, result);
+    }
+
+    @Test
+    void createUser_ShouldReturnAdministrateur_WhenRoleIsAdministrateur() {
+        when(passwordEncoder.encode(anyString())).thenReturn("hash");
+
+        Utilisateur result = utilisateursService.createUser(Role.ADMINISTRATEUR, "Admin", "Z", "admin@univ.fr", "pwd");
+
+        assertInstanceOf(Administrateur.class, result);
+    }
+
+    // --- Tests postUtilisateur (DB interaction requise ici) ---
+
+    @Test
+    void postUtilisateur_ShouldCallCreateUserAndReturnUtilisateur() {
+        RegisterUtilisateurRequest request = new RegisterUtilisateurRequest(Role.ETUDIANT, "Nom", "Prenom", "email@test.com", "password");
+        when(passwordEncoder.encode("password")).thenReturn("encoded");
+        // Ici le save est toujours appelé
+        when(utilisateursRepository.save(any(Etudiant.class))).thenAnswer(i -> i.getArgument(0));
+
+        Utilisateur result = utilisateursService.postUtilisateur(request);
+
+        assertNotNull(result);
+        assertEquals("email@test.com", result.getMail());
+        verify(utilisateursRepository).save(any(Etudiant.class));
+    }
+
+    @Test
+    void postUtilisateur_ShouldThrowMailDejaUtiliseException_WhenDataIntegrityViolationOccurs() {
+        RegisterUtilisateurRequest request = new RegisterUtilisateurRequest(Role.ETUDIANT, "Nom", "Prenom", "exist@test.com", "password");
+        when(passwordEncoder.encode(anyString())).thenReturn("hash");
+        doThrow(DataIntegrityViolationException.class).when(utilisateursRepository).save(any(Utilisateur.class));
+
+        assertThrows(MailDejaUtiliseException.class, () -> utilisateursService.postUtilisateur(request));
+    }
+
+    // --- Tests findAll ---
+
+    @Test
+    void findAll_ShouldReturnListOfUtilisateurs() {
+        List<Utilisateur> users = List.of(
+                new Etudiant("E1", "P1", "e1@test.com", "pw"),
+                new Enseignant("E2", "P2", "e2@test.com", "pw")
+        );
+        when(utilisateursRepository.findAll()).thenReturn(users);
+
+        List<Utilisateur> result = utilisateursService.findAll();
+
+        assertEquals(2, result.size());
+    }
+
+    // --- Tests findById ---
+
+    @Test
+    void findById_ShouldReturnUtilisateur_WhenFound() {
+        Etudiant etudiant = new Etudiant("E", "P", "m@m.com", "p");
+        etudiant.setId(1);
+        when(utilisateursRepository.findById(1)).thenReturn(Optional.of(etudiant));
+
+        Utilisateur result = utilisateursService.findById(1);
+
+        assertEquals(1, result.getId());
+    }
+
+    @Test
+    void findById_ShouldThrowException_WhenNotFound() {
+        when(utilisateursRepository.findById(99)).thenReturn(Optional.empty());
+
+        assertThrows(UtilisateurNexistePasException.class, () -> utilisateursService.findById(99));
+    }
+
+    // --- Tests findByMail ---
+
+    @Test
+    void findByMail_ShouldReturnUtilisateur_WhenFound() {
+        String mail = "test@test.com";
+        Etudiant u = new Etudiant("N", "P", mail, "h");
+        when(utilisateursRepository.findByMail(mail)).thenReturn(Optional.of(u));
+
+        Utilisateur result = utilisateursService.findByMail(mail);
+
+        assertEquals(mail, result.getMail());
+    }
+
+    @Test
+    void findByMail_ShouldThrowException_WhenNotFound() {
+        String mail = "unknown@test.com";
+        when(utilisateursRepository.findByMail(mail)).thenReturn(Optional.empty());
+
+        assertThrows(UtilisateurNonTrouveeException.class, () -> utilisateursService.findByMail(mail));
+    }
+
+    // --- Tests searchByNom ---
+
+    @Test
+    void searchByNom_ShouldReturnDistinctUsersFromNomAndPrenomMatches() {
+        String query = "Jean";
+        Etudiant u1 = new Etudiant("Jean", "Dupont", "j.d@test.com", "p");
+        Etudiant u2 = new Etudiant("Martin", "Jean", "m.j@test.com", "p");
+        Etudiant u3 = new Etudiant("Jean", "Jean", "j.j@test.com", "p");
+
+        when(utilisateursRepository.findByPrenomIgnoreCaseContaining(query)).thenReturn(new ArrayList<>(List.of(u2, u3)));
+        when(utilisateursRepository.findByNomIgnoreCaseContaining(query)).thenReturn(new ArrayList<>(List.of(u1, u3)));
+
+        List<Utilisateur> result = utilisateursService.searchByNom(query);
+
+        assertEquals(3, result.size());
+        assertTrue(result.contains(u1));
+        assertTrue(result.contains(u2));
+        assertTrue(result.contains(u3));
+    }
+
+    // --- Tests delete ---
+
+    @Test
+    void delete_ShouldCallRepositoryDelete_WhenUserExists() {
+        int id = 1;
+        Etudiant u = new Etudiant("N", "P", "m", "h");
+        when(utilisateursRepository.findById(id)).thenReturn(Optional.of(u));
+
+        utilisateursService.delete(id);
+
+        verify(utilisateursRepository).delete(u);
+    }
+
+    @Test
+    void delete_ShouldThrowException_WhenUserDoesNotExist() {
+        int id = 99;
+        when(utilisateursRepository.findById(id)).thenReturn(Optional.empty());
+
+        assertThrows(UtilisateurNexistePasException.class, () -> utilisateursService.delete(id));
+        verify(utilisateursRepository, never()).delete(any());
+    }
+
+    // --- Tests putUtilisateur ---
+
+    @Test
+    void putUtilisateur_ShouldUpdateAllFields_WhenProvided() {
+        int id = 1;
+        Etudiant existing = new Etudiant("Old", "Old", "old@test.com", "oldHash");
+        PutUtilisateurRequest request = new PutUtilisateurRequest("New", "New", "new@test.com", "newClear");
+
+        when(utilisateursRepository.findById(id)).thenReturn(Optional.of(existing));
+        when(passwordEncoder.encode("newClear")).thenReturn("newHash");
+        when(utilisateursRepository.save(existing)).thenReturn(existing);
+
+        Utilisateur result = utilisateursService.putUtilisateur(id, request);
+
+        assertEquals("New", result.getNom());
+        assertEquals("New", result.getPrenom());
+        assertEquals("new@test.com", result.getMail());
+        assertEquals("newHash", result.getHashedPassword());
+    }
+
+    @Test
+    void putUtilisateur_ShouldNotUpdateFields_WhenNullInRequest() {
+        int id = 1;
+        Etudiant existing = new Etudiant("Old", "Old", "old@test.com", "oldHash");
+        PutUtilisateurRequest request = new PutUtilisateurRequest(null, null, null, null);
+
+        when(utilisateursRepository.findById(id)).thenReturn(Optional.of(existing));
+        when(utilisateursRepository.save(existing)).thenReturn(existing);
+
+        Utilisateur result = utilisateursService.putUtilisateur(id, request);
+
+        assertEquals("Old", result.getNom());
+        verify(passwordEncoder, never()).encode(any());
+    }
+
+    // --- Tests patchUtilisateur ---
+
+    @Test
+    void patchUtilisateur_ShouldUpdatePartialFields() {
+        int id = 1;
+        Etudiant existing = new Etudiant("Old", "Old", "old@test.com", "oldHash");
+        PatchUtilisateurRequest request = new PatchUtilisateurRequest(null, null, "new@test.com", null);
+
+        when(utilisateursRepository.findById(id)).thenReturn(Optional.of(existing));
+        when(utilisateursRepository.save(existing)).thenReturn(existing);
+
+        Utilisateur result = utilisateursService.patchUtilisateur(id, request);
+
+        assertEquals("Old", result.getNom());
+        assertEquals("new@test.com", result.getMail());
+        assertEquals("oldHash", result.getHashedPassword());
+    }
+}./main/java/fr/ico/gestico/GesticoApplication.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/GesticoApplication.java =====
+
+package fr.ico.gestico;
+
+import fr.ico.gestico.Models.Utilisateurs.Role;
+import fr.ico.gestico.Repository.UtilisateursRepository;
+import fr.ico.gestico.Service.Utilisateurs.UtilisateursService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+
+@SpringBootApplication
+public class GesticoApplication {
+
+    @Autowired
+    UtilisateursService utilisateursService;
+
+    @Autowired
+    UtilisateursRepository utilisateursRepository;
+
+    public static void main(String[] args) {SpringApplication.run(GesticoApplication.class, args);}
+
+    @Bean
+    public CommandLineRunner demo() {
+        return args -> {
+            utilisateursRepository.save(utilisateursService.createUser(
+                    Role.ETUDIANT,
+                    "Delhelle",
+                    "Miguel",
+                    "miguel.delhelle@etu.umontpellier.fr",
+                    "k76"));
+        };
+    }
+
+}
+./main/java/fr/ico/gestico/Controllers/GlobalExceptionHandler.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Controllers/GlobalExceptionHandler.java =====
+
+package fr.ico.gestico.Controllers;
+
+import fr.ico.gestico.Exception.MailDejaUtiliseException;
+import fr.ico.gestico.Exception.UtilisateurNexistePasException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(MailDejaUtiliseException.class)
+    public ResponseEntity<ProblemDetail> handleMailDejaUtilise(
+            MailDejaUtiliseException ex
+    ) {
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.CONFLICT);
+        problem.setTitle("Conflit de données");
+        problem.setDetail(ex.getMessage());
+        problem.setProperty("resource", "Utilisateur");
+        problem.setProperty("field", "mail");
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
+    }
+
+    @ExceptionHandler(UtilisateurNexistePasException.class)
+    public ResponseEntity<ProblemDetail> handleUtilisateurNotFound(
+            UtilisateurNexistePasException ex
+    ) {
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.NOT_FOUND);
+        problem.setTitle("Ressource introuvable");
+        problem.setDetail(ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem);
+    }
+}
+./main/java/fr/ico/gestico/Controllers/Utilisateurs/UtilisateursController.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Controllers/Utilisateurs/UtilisateursController.java =====
+
+package fr.ico.gestico.Controllers.Utilisateurs;
+
+import fr.ico.gestico.Dto.Utilisateurs.FromWorld.RegisterUtilisateurRequest;
+import fr.ico.gestico.Dto.Utilisateurs.FromWorld.PatchUtilisateurRequest;
+import fr.ico.gestico.Dto.Utilisateurs.FromWorld.PutUtilisateurRequest;
+import fr.ico.gestico.Dto.Utilisateurs.ToWorld.UtilisateurDTO;
+import fr.ico.gestico.Models.Utilisateurs.Utilisateur;
+import fr.ico.gestico.Service.Utilisateurs.UtilisateursService;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.sql.SQLIntegrityConstraintViolationException;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/users")
+public class UtilisateursController {
+
+    @Autowired
+    private UtilisateursService utilisateursService;
+
+    @GetMapping
+    public ResponseEntity<List<UtilisateurDTO>> getAllUsers() {
+        List<UtilisateurDTO> allUsers = utilisateursService.findAll().stream().map(UtilisateurDTO::from).toList();
+        return ResponseEntity.ok(allUsers);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<UtilisateurDTO> getUserById(@PathVariable Integer id) {
+        Utilisateur utilisateur = utilisateursService.findById(id);
+        return ResponseEntity.ok(UtilisateurDTO.from(utilisateur));
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<UtilisateurDTO>> searchUsers(
+            @RequestParam("q") String requete
+    ) {
+        List<UtilisateurDTO> results = utilisateursService.searchByNom(requete)
+                .stream()
+                .map(UtilisateurDTO::from)
+                .toList();
+
+        return ResponseEntity.ok(results);
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<UtilisateurDTO> createUser(@Valid @RequestBody RegisterUtilisateurRequest ir) {
+        Utilisateur userCree = utilisateursService.postUtilisateur(ir);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(UtilisateurDTO.from(userCree));
+        }
+
+//    /* =======================
+//       PUT (remplacement complet)
+//       ======================= */
+
+         //PUT /api/users/{id}
+        @PutMapping("/{id}")
+        public ResponseEntity<UtilisateurDTO> updateUser(@PathVariable Integer id,@RequestBody PutUtilisateurRequest put) {
+            UtilisateurDTO utilisateur = UtilisateurDTO.from(utilisateursService.putUtilisateur (id, put));
+            return ResponseEntity
+                    .status(HttpStatus.ACCEPTED)
+                    .body(utilisateur);
+        }
+
+//    /* =======================
+//       PATCH (mise à jour partielle)
+//       ======================= */
+//
+//        // PATCH /api/users/{id}
+        @PatchMapping("/{id}")
+        public ResponseEntity<UtilisateurDTO> patchUser(@PathVariable Integer id, @Valid @RequestBody PatchUtilisateurRequest patch){
+            UtilisateurDTO utilisateur = UtilisateurDTO.from(utilisateursService.patchUtilisateur (id, patch));
+            return ResponseEntity
+                    .status(HttpStatus.ACCEPTED)
+                    .body(utilisateur);
+        }
+//
+//    /* =======================
+//       DELETE
+//       ======================= */
+//
+        // DELETE /api/users/{id}
+        @DeleteMapping("/{id}")
+        public ResponseEntity<Void> deleteUser(@PathVariable Integer id) {
+            utilisateursService.delete(id);
+            return ResponseEntity.noContent().build();
+        }
+}
+
+
+./main/java/fr/ico/gestico/Controllers/Builds/BatimentController.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Controllers/Builds/BatimentController.java =====
+
+package fr.ico.gestico.Controllers.Builds;
+
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/builds/buildings")
+public class BatimentController {
+}
+./main/java/fr/ico/gestico/Controllers/Builds/CampusController.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Controllers/Builds/CampusController.java =====
+
+package fr.ico.gestico.Controllers.Builds;
+
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/builds/campus")
+public class CampusController {
+}
+./main/java/fr/ico/gestico/Controllers/Builds/SalleController.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Controllers/Builds/SalleController.java =====
+
+package fr.ico.gestico.Controllers.Builds;
+
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/builds/room")
+public class SalleController {
+}
+./main/java/fr/ico/gestico/Exception/UtilisateurNonTrouveeException.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Exception/UtilisateurNonTrouveeException.java =====
+
+package fr.ico.gestico.Exception;
+
+public class UtilisateurNonTrouveeException extends RuntimeException {
+
+    String mail;
+    Integer id;
+    String prenom;
+    String nom;
+
+    public UtilisateurNonTrouveeException(String mail){
+        super("L'utilisateur :"+mail+" est introuvable");
+        this.mail = mail;
+
+    }
+
+}
+./main/java/fr/ico/gestico/Exception/MailDejaUtiliseException.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Exception/MailDejaUtiliseException.java =====
+
+package fr.ico.gestico.Exception;
+
+public class MailDejaUtiliseException extends RuntimeException {
+
+    String mail;
+
+    public MailDejaUtiliseException(String mail){
+        super("L'adresse mail: "+mail+" est déjà utilisée");
+        this.mail = mail;
+    }
+}
+./main/java/fr/ico/gestico/Exception/UtilisateurNexistePasException.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Exception/UtilisateurNexistePasException.java =====
+
+package fr.ico.gestico.Exception;
+
+public class UtilisateurNexistePasException extends RuntimeException {
+
+    Integer id;
+
+    public UtilisateurNexistePasException(Integer id) {
+        super("l'utilisateur: "+id+" n'existe pas");
+        this.id = id;
+    }
+
+    public UtilisateurNexistePasException(Integer id, String message) {
+        super(message);
+        this.id = id;
+    }
+
+}
+./main/java/fr/ico/gestico/Exception/CampusNexistePasException.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Exception/CampusNexistePasException.java =====
+
+package fr.ico.gestico.Exception;
+
+public class CampusNexistePasException extends RuntimeException {
+
+    String nom;
+
+    public CampusNexistePasException(String nom) {
+        super("Le campus: "+nom+" n'existe pas");
+    }
+}
+./main/java/fr/ico/gestico/Models/Utilisateurs/Etudiant.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Models/Utilisateurs/Etudiant.java =====
+
+package fr.ico.gestico.Models.Utilisateurs;
+
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+@Entity
+@DiscriminatorValue("ETUDIANT")
+public class Etudiant extends Utilisateur {
+
+    private Etudiant(){
+        super();
+    }
+
+    public Etudiant(String nom, String prenom, String mail,String hashedPassword) {
+        super(Role.ETUDIANT,nom, prenom, mail,hashedPassword);
+    }
+}
+./main/java/fr/ico/gestico/Models/Utilisateurs/Gestionnaire.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Models/Utilisateurs/Gestionnaire.java =====
+
+package fr.ico.gestico.Models.Utilisateurs;
+
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+@Entity
+@DiscriminatorValue("GESTIONNAIRE")
+public class Gestionnaire extends Utilisateur {
+
+    private Gestionnaire(){
+        super();
+    }
+
+    public Gestionnaire(String nom, String prenom, String mail, String hashedPassword) {
+        super(Role.GESTIONNAIRE,nom, prenom, mail, hashedPassword);
+    }
+
+}
+./main/java/fr/ico/gestico/Models/Utilisateurs/Role.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Models/Utilisateurs/Role.java =====
+
+package fr.ico.gestico.Models.Utilisateurs;
+
+public enum Role {
+    ADMINISTRATEUR,
+    ENSEIGNANT,
+    GESTIONNAIRE,
+    ETUDIANT
+}
+./main/java/fr/ico/gestico/Models/Utilisateurs/Utilisateur.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Models/Utilisateurs/Utilisateur.java =====
+
+package fr.ico.gestico.Models.Utilisateurs;
+
+import jakarta.persistence.*;
+
+@Entity
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "role", discriminatorType = DiscriminatorType.STRING)
+public abstract class Utilisateur {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Integer id;
+    private String nom;
+    private String prenom;
+
+    @Column(nullable = false,unique = true)
+    private String mail;
+
+    private String hashedPassword;
+
+    @Transient
+    private Role role;
+
+    protected Utilisateur(){
+
+    }
+
+    protected Utilisateur(Role role, String nom, String prenom, String mail,String hashedPassword){
+        this.role = role;
+        this.nom = nom;
+        this.prenom = prenom;
+        this.mail = mail;
+        this.hashedPassword = hashedPassword;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public String getNom() {
+        return nom;
+    }
+
+    public void setNom(String nom) {
+        this.nom = nom;
+    }
+
+    public String getPrenom() {
+        return prenom;
+    }
+
+    public void setPrenom(String prenom) {
+        this.prenom = prenom;
+    }
+
+    public String getMail() {
+        return mail;
+    }
+
+    public void setMail(String mail) {
+        this.mail = mail;
+    }
+
+    public String getHashedPassword() {
+        return hashedPassword;
+    }
+
+    public void setHashedPassword(String hashedPassword) {this.hashedPassword = hashedPassword; }
+
+
+    @Override
+    public String toString() {
+        return "Utilisateur{" +
+                "id=" + id +
+                ", nom='" + nom + '\'' +
+                ", prenom='" + prenom + '\'' +
+                ", mail='" + mail + '\'' +
+                ", role=" + role +
+                '}';
+    }
+}
+./main/java/fr/ico/gestico/Models/Utilisateurs/Administrateur.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Models/Utilisateurs/Administrateur.java =====
+
+package fr.ico.gestico.Models.Utilisateurs;
+
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+@Entity
+@DiscriminatorValue("ADMINISTRATEUR")
+public class Administrateur extends Utilisateur {
+
+    private Administrateur() {
+        super();
+    }
+
+    public Administrateur(String nom, String prenom, String mail, String hashedPassword) {
+        super(Role.ADMINISTRATEUR,nom, prenom, mail, hashedPassword);
+    }
+}
+./main/java/fr/ico/gestico/Models/Utilisateurs/Enseignant.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Models/Utilisateurs/Enseignant.java =====
+
+package fr.ico.gestico.Models.Utilisateurs;
+
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+@Entity
+@DiscriminatorValue("ENSEIGNANT")
+public class Enseignant extends Utilisateur {
+
+    private Enseignant() {
+        super();
+    }
+
+    public Enseignant(String nom, String prenom, String mail, String hashedPassword) {
+        super(Role.ENSEIGNANT,nom, prenom, mail, hashedPassword);
+    }
+}
+./main/java/fr/ico/gestico/Models/Compo/Composante.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Models/Compo/Composante.java =====
+
+package fr.ico.gestico.Models.Compo;
+
+import fr.ico.gestico.Models.Utilisateurs.Enseignant;
+import jakarta.persistence.OneToOne;
+
+public class Composante {
+
+    private String acronyme;
+    private String nom;
+
+    @OneToOne
+    private Enseignant responsable;
+
+}
+./main/java/fr/ico/gestico/Models/Compo/Enseignement.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Models/Compo/Enseignement.java =====
+
+package fr.ico.gestico.Models.Compo;
+
+import fr.ico.gestico.Models.Utilisateurs.Enseignant;
+import jakarta.persistence.OneToMany;
+
+import java.util.Set;
+import java.util.TreeSet;
+
+public class Enseignement {
+    private String codeUE;
+    private String nom;
+
+    @OneToMany
+    private Set<Enseignant> enseignants = new TreeSet<Enseignant>();
+}
+./main/java/fr/ico/gestico/Models/Compo/Parcours.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Models/Compo/Parcours.java =====
+
+package fr.ico.gestico.Models.Compo;
+
+public class Parcours {
+}
+./main/java/fr/ico/gestico/Models/Geo/Localisation.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Models/Geo/Localisation.java =====
+
+package fr.ico.gestico.Models.Geo;
+
+public class Localisation {
+    private double lattitude;
+    private double longitude;
+}
+./main/java/fr/ico/gestico/Models/Buildings/Batiment.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Models/Buildings/Batiment.java =====
+
+package fr.ico.gestico.Models.Buildings;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+
+import java.util.Set;
+import java.util.TreeSet;
+
+@Entity
+public class Batiment {
+
+    @Id
+    private String codeBatiment;
+    private int anneeConstruction;
+
+    @ManyToOne
+    private Campus campusParent;
+
+    @OneToMany
+    private Set<Salle> salles = new TreeSet<Salle>();
+
+    private Batiment() {
+    }
+
+    public Batiment(String codeBatiment, int anneeConstruction, Campus campusParent, Set<Salle> salles) {
+        this.codeBatiment = codeBatiment;
+        this.anneeConstruction = anneeConstruction;
+        this.campusParent = campusParent;
+        this.salles = salles;
+    }
+
+    public String getCodeBatiment() {
+        return codeBatiment;
+    }
+
+    public void setCodeBatiment(String codeBatiment) {
+        this.codeBatiment = codeBatiment;
+    }
+
+    public int getAnneeConstruction() {
+        return anneeConstruction;
+    }
+
+    public void setAnneeConstruction(int anneeConstruction) {
+        this.anneeConstruction = anneeConstruction;
+    }
+
+    public Campus getCampusParent() {
+        return campusParent;
+    }
+
+    public void setCampusParent(Campus campusParent) {
+        this.campusParent = campusParent;
+    }
+
+    public Set<Salle> getSalles() {
+        return salles;
+    }
+
+    public void setSalles(Set<Salle> salles) {
+        this.salles = salles;
+    }
+}
+./main/java/fr/ico/gestico/Models/Buildings/Campus.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Models/Buildings/Campus.java =====
+
+package fr.ico.gestico.Models.Buildings;
+
+import fr.ico.gestico.Models.Geo.Localisation;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+
+import java.util.Set;
+import java.util.TreeSet;
+
+@Entity
+public class Campus {
+
+    @Id
+    private String nomCampus;
+    private String ville;
+    @OneToMany
+    private Set<Batiment> batiments = new TreeSet<Batiment>();
+    //Localisation localisation;
+
+    private Campus() {
+    }
+
+    public Campus(String nomCampus, String ville) {
+        this.nomCampus = nomCampus;
+        this.ville = ville;
+    }
+
+    public Campus(String nomCampus, String ville, Set<Batiment> batiments) {
+        this.nomCampus = nomCampus;
+        this.ville = ville;
+        this.batiments = batiments;
+    }
+
+    public String getNomCampus() {
+        return nomCampus;
+    }
+
+    public void setNomCampus(String nomCampus) {
+        this.nomCampus = nomCampus;
+    }
+
+    public String getVille() {
+        return ville;
+    }
+
+    public void setVille(String ville) {
+        this.ville = ville;
+    }
+
+    public Set<Batiment> getBatiments() {
+        return new TreeSet<>(batiments);
+    }
+
+    public void addBatiment(Batiment batiments) {
+        this.batiments.add(batiments);
+    }
+}
+./main/java/fr/ico/gestico/Models/Buildings/TypeSalle.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Models/Buildings/TypeSalle.java =====
+
+package fr.ico.gestico.Models.Buildings;
+
+public enum TypeSalle {
+    SC,
+    NUMERIQUE,
+    TD,
+    TP,
+    AMPHI
+}
+./main/java/fr/ico/gestico/Models/Buildings/Salle.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Models/Buildings/Salle.java =====
+
+package fr.ico.gestico.Models.Buildings;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+
+@Entity
+public class Salle {
+
+    @Id
+    private String id;
+
+    private int numeroSalle;
+
+    @ManyToOne
+    @JoinColumn(name = "batiment_code_batiment")
+    private Batiment batiment;
+    private Integer capacite;
+    private TypeSalle typeSalle;
+    private int etage;
+
+    public Salle() {
+    }
+
+    public Salle(int numeroSalle, Batiment batiment, Integer capacite, TypeSalle typeSalle, int etage) {
+        this.numeroSalle = numeroSalle;
+        this.capacite = capacite;
+        this.typeSalle = typeSalle;
+        this.etage = etage;
+        this.batiment = batiment;
+        this.setId();
+    }
+
+    public void setId() {
+        String newID = this.getBatiment().getCodeBatiment()+"_"+this.numeroSalle;
+        this.id = newID;
+    }
+    public void setId(Batiment batiment,int numeroSalle) {
+        String newID = batiment+"_"+numeroSalle;
+        this.id = id;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public int getNumeroSalle() {
+        return numeroSalle;
+    }
+
+    public void setNumeroSalle(int numeroSalle) {
+        this.numeroSalle = numeroSalle;
+    }
+
+    public Integer getCapacite() {
+        return capacite;
+    }
+
+    public void setCapacite(Integer capacite) {
+        this.capacite = capacite;
+    }
+
+    public TypeSalle getTypeSalle() {
+        return typeSalle;
+    }
+
+    public void setTypeSalle(TypeSalle typeSalle) {
+        this.typeSalle = typeSalle;
+    }
+
+    public int getEtage() {
+        return etage;
+    }
+
+    public void setEtage(int etage) {
+        this.etage = etage;
+    }
+
+    public Batiment getBatiment() {
+        return batiment;
+    }
+
+    public void setBatiment(Batiment batiment) {
+        this.batiment = batiment;
+    }
+
+}
+./main/java/fr/ico/gestico/Dto/Utilisateurs/FromWorld/PatchUtilisateurRequest.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Dto/Utilisateurs/FromWorld/PatchUtilisateurRequest.java =====
+
+package fr.ico.gestico.Dto.Utilisateurs.FromWorld;
+
+import fr.ico.gestico.Models.Utilisateurs.Role;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+public record PatchUtilisateurRequest(String nom,
+                                      String prenom,
+                                      @Email String mail,
+                                      @Size(min = 6) String clearPassword) {
+}
+./main/java/fr/ico/gestico/Dto/Utilisateurs/FromWorld/RegisterUtilisateurRequest.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Dto/Utilisateurs/FromWorld/RegisterUtilisateurRequest.java =====
+
+package fr.ico.gestico.Dto.Utilisateurs.FromWorld;
+
+import fr.ico.gestico.Models.Utilisateurs.Role;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+public record RegisterUtilisateurRequest(@NotNull Role role,
+                                         @NotBlank String nom,
+                                         @NotBlank String prenom,
+                                         @Email String mail,
+                                         @Size(min = 6) String clearPassword) {
+}./main/java/fr/ico/gestico/Dto/Utilisateurs/FromWorld/PutUtilisateurRequest.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Dto/Utilisateurs/FromWorld/PutUtilisateurRequest.java =====
+
+package fr.ico.gestico.Dto.Utilisateurs.FromWorld;
+
+import fr.ico.gestico.Models.Utilisateurs.Role;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+public record PutUtilisateurRequest(@NotBlank String nom,
+                                    @NotBlank String prenom,
+                                    @Email String mail,
+                                    @Size(min = 6) String clearPassword) {
+}
+./main/java/fr/ico/gestico/Dto/Utilisateurs/ToWorld/UtilisateurDTO.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Dto/Utilisateurs/ToWorld/UtilisateurDTO.java =====
+
+package fr.ico.gestico.Dto.Utilisateurs.ToWorld;
+
+import fr.ico.gestico.Models.Utilisateurs.Utilisateur;
+
+public record UtilisateurDTO(Integer id, String prenom, String nom, String mail) {
+
+    public static UtilisateurDTO from(Utilisateur utilisateur){
+        Integer id;
+        String prenom, nom, mail;
+        id = utilisateur.getId();
+        prenom = utilisateur.getPrenom();
+        nom = utilisateur.getNom();
+        mail = utilisateur.getMail();
+        return new UtilisateurDTO(id,prenom,nom,mail);
+    }
+}
+./main/java/fr/ico/gestico/Dto/Buildings/Campus/ToWorld/CampusDTO.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Dto/Buildings/Campus/ToWorld/CampusDTO.java =====
+
+package fr.ico.gestico.Dto.Buildings.Campus.ToWorld;
+
+import fr.ico.gestico.Dto.Buildings.Batiments.ToWorld.BatimentDTO;
+import fr.ico.gestico.Models.Buildings.Batiment;
+import fr.ico.gestico.Models.Buildings.Campus;
+
+import java.util.List;
+
+public record CampusDTO(String nomCampus,
+                        String nomVille,
+                        List<BatimentDTO> batimentDTOList) {
+    public static CampusDTO from(Campus campus){
+
+        List<BatimentDTO> batimentDTOS =
+                campus.getBatiments()
+                        .stream()
+                        .map(BatimentDTO::from)
+                        .toList();
+
+        return new CampusDTO(
+                campus.getNomCampus(),
+                campus.getVille(),
+                batimentDTOS
+                );
+    }
+}
+./main/java/fr/ico/gestico/Dto/Buildings/Salle/ToWorld/SalleDTO.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Dto/Buildings/Salle/ToWorld/SalleDTO.java =====
+
+package fr.ico.gestico.Dto.Buildings.Salle.ToWorld;
+
+import fr.ico.gestico.Models.Buildings.Salle;
+
+public record SalleDTO(String id,
+                       int numeroSalle,
+                       String batiment,
+                       int capacite,
+                       String TYPE_SALLE,
+                       int etage) {
+
+    public static SalleDTO from(Salle salle){
+        return new SalleDTO(salle.getId(),
+                salle.getNumeroSalle(),
+                salle.getBatiment().getCodeBatiment(),
+                salle.getCapacite(),
+                salle.getTypeSalle().name(),
+                salle.getEtage());
+    }
+}
+./main/java/fr/ico/gestico/Dto/Buildings/Batiments/ToWorld/BatimentDTO.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Dto/Buildings/Batiments/ToWorld/BatimentDTO.java =====
+
+package fr.ico.gestico.Dto.Buildings.Batiments.ToWorld;
+
+import fr.ico.gestico.Dto.Buildings.Salle.ToWorld.SalleDTO;
+import fr.ico.gestico.Models.Buildings.Batiment;
+import fr.ico.gestico.Models.Buildings.Salle;
+
+import java.util.List;
+
+public record BatimentDTO(String codeBatiment,
+                          int anneeConstruction,
+                          String nomCampus,
+                          List<SalleDTO> salleList) {
+    public static BatimentDTO from(Batiment batiment){
+
+        List<SalleDTO> dtoList = batiment
+                .getSalles()
+                .stream()
+                .map(SalleDTO::from)
+                .toList();
+
+        return new BatimentDTO(
+                batiment.getCodeBatiment(),
+                batiment.getAnneeConstruction(),
+                batiment.getCampusParent().getNomCampus(),
+                dtoList
+        );
+    }
+}
+
+
+
+./main/java/fr/ico/gestico/Config/SecurityConfig.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Config/SecurityConfig.java =====
+
+package fr.ico.gestico.Config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+public class SecurityConfig {
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+                .csrf(csrf -> csrf.disable())
+                .headers(headers -> headers.frameOptions(frame -> frame.disable())) // <-- autorise H2 console
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
+
+        return http.build();
+    }
+}
+
+//    @Bean
+//    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+//        http
+//                .authorizeHttpRequests(auth -> auth
+//                        .requestMatchers("/", "/index.html", "/assets/**").permitAll()  // autoriser le front
+//                        .anyRequest().authenticated()
+//                );
+//                //.formLogin(null);  // garder login pour les autres routes
+//        return http.build();
+//    }
+//}
+./main/java/fr/ico/gestico/Config/LoggingConfig.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Config/LoggingConfig.java =====
+
+package fr.ico.gestico.Config;
+
+import org.aspectj.lang.JoinPoint;
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+import java.util.Arrays;
+
+@Aspect
+@Component
+public class LoggingConfig {
+
+    private static final Logger logger = LoggerFactory.getLogger(LoggingConfig.class);
+
+    // RÈGLE : Cibler toutes les méthodes du package Service et sous-packages
+    @Pointcut("execution(* fr.ico.gestico.Service..*(..))")
+    public void serviceMethods() {}
+
+    // ACTION : Avant l'exécution
+    @Before("serviceMethods()")
+    public void logBefore(JoinPoint joinPoint) {
+        logger.info("Entrée : {} avec arguments : {}",
+                joinPoint.getSignature().getName(),
+                Arrays.toString(joinPoint.getArgs()));
+    }
+
+    // ACTION : Après retour succès
+    @AfterReturning(pointcut = "serviceMethods()", returning = "result")
+    public void logAfterReturning(JoinPoint joinPoint, Object result) {
+        logger.info("Sortie : {} a retourné : {}",
+                joinPoint.getSignature().getName(),
+                result);
+    }
+
+    // ACTION : En cas d'exception
+    @AfterThrowing(pointcut = "serviceMethods()", throwing = "error")
+    public void logAfterThrowing(JoinPoint joinPoint, Throwable error) {
+        logger.error("Exception dans : {} avec cause : {}",
+                joinPoint.getSignature().getName(),
+                error.getMessage());
+    }
+
+    // ALTERNATIVE : Autour (mesure de temps d'exécution)
+    @Around("serviceMethods()")
+    public Object logAround(ProceedingJoinPoint joinPoint) throws Throwable {
+        long start = System.currentTimeMillis();
+        try {
+            return joinPoint.proceed();
+        } finally {
+            long duration = System.currentTimeMillis() - start;
+            logger.info("Exécution de {} en {} ms",
+                    joinPoint.getSignature().getName(),
+                    duration);
+        }
+    }
+}
+./main/java/fr/ico/gestico/Repository/SalleRepository.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Repository/SalleRepository.java =====
+
+package fr.ico.gestico.Repository;
+
+import fr.ico.gestico.Models.Buildings.Salle;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface SalleRepository extends JpaRepository<Salle,String> {
+}
+./main/java/fr/ico/gestico/Repository/CampusRepository.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Repository/CampusRepository.java =====
+
+package fr.ico.gestico.Repository;
+
+import fr.ico.gestico.Models.Buildings.Campus;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface CampusRepository extends JpaRepository<Campus,String> {
+}
+./main/java/fr/ico/gestico/Repository/BatimentRepository.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Repository/BatimentRepository.java =====
+
+package fr.ico.gestico.Repository;
+
+import fr.ico.gestico.Models.Buildings.Batiment;
+import jakarta.persistence.Entity;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface BatimentRepository extends JpaRepository<Batiment,String> {
+}
+./main/java/fr/ico/gestico/Repository/UtilisateursRepository.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Repository/UtilisateursRepository.java =====
+
+package fr.ico.gestico.Repository;
+
+import fr.ico.gestico.Models.Utilisateurs.Utilisateur;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface UtilisateursRepository extends JpaRepository<Utilisateur, Integer> {
+
+    Optional<Utilisateur> findByMail(String mail);
+
+    boolean existsByMail(String mail);
+
+    List<Utilisateur> findByNomIgnoreCaseContaining(String nom);
+
+    List<Utilisateur> findByPrenomIgnoreCaseContaining(String prenom);
+
+
+}
+./main/java/fr/ico/gestico/Service/Utilisateurs/UtilisateursService.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Service/Utilisateurs/UtilisateursService.java =====
+
+package fr.ico.gestico.Service.Utilisateurs;
+
+import fr.ico.gestico.Dto.Utilisateurs.FromWorld.PatchUtilisateurRequest;
+import fr.ico.gestico.Dto.Utilisateurs.FromWorld.PutUtilisateurRequest;
+import fr.ico.gestico.Dto.Utilisateurs.FromWorld.RegisterUtilisateurRequest;
+import fr.ico.gestico.Exception.MailDejaUtiliseException;
+import fr.ico.gestico.Exception.UtilisateurNexistePasException;
+import fr.ico.gestico.Exception.UtilisateurNonTrouveeException;
+import fr.ico.gestico.Models.Utilisateurs.*;
+import fr.ico.gestico.Repository.UtilisateursRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.sql.SQLIntegrityConstraintViolationException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class UtilisateursService {
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private UtilisateursRepository utilisateursRepository;
+
+
+    /**
+     * Méthode permettant de créer un utilisateur
+     *
+     * @param role Le role de l'utilisateur
+     * @see Role
+     * @param clearPassword le mot de passe est haché par la méthode
+     * @return Le retour est l'utilisateur créer pa la factory
+     */
+    public Utilisateur createUser(Role role,String nom, String prenom, String mail, String clearPassword){
+        String hashedPassword = this.hashPassword(clearPassword);
+        return switch (role) {
+            case ETUDIANT -> new Etudiant(nom,prenom,mail,hashedPassword);
+            case GESTIONNAIRE -> new Gestionnaire(nom,prenom,mail,hashedPassword);
+            case ENSEIGNANT -> new Enseignant(nom,prenom,mail,hashedPassword);
+            case ADMINISTRATEUR -> new Administrateur(nom,prenom,mail,hashedPassword);
+        };
+    }
+
+
+    @Transactional
+    private String hashPassword(String clearPassword){
+        return passwordEncoder.encode(clearPassword);
+    }
+
+    public List<Utilisateur> findAll(){
+        return new ArrayList<Utilisateur>(utilisateursRepository.findAll());
+    }
+
+    public Utilisateur findById(int id){
+        return utilisateursRepository.findById(id).orElseThrow(()-> new UtilisateurNexistePasException(id));
+    }
+
+    public Utilisateur findByMail(String mail){
+        return utilisateursRepository.findByMail(mail).orElseThrow(()-> new UtilisateurNonTrouveeException(mail));
+    }
+
+    public List<Utilisateur> searchByNom(String nom) {
+        List<Utilisateur> prenomUsers = utilisateursRepository.findByPrenomIgnoreCaseContaining(nom);
+        List<Utilisateur> nomUsers = utilisateursRepository.findByNomIgnoreCaseContaining(nom);
+        prenomUsers.addAll(nomUsers);
+        return prenomUsers.stream().distinct().toList();
+    }
+
+    @Transactional
+    public void delete(Integer id) {
+        Utilisateur utilisateur = utilisateursRepository.findById(id)
+                .orElseThrow(() -> new UtilisateurNexistePasException(id));
+        utilisateursRepository.delete(utilisateur);
+    }
+
+    @Transactional
+    public Utilisateur putUtilisateur(Integer id, PutUtilisateurRequest request) {
+        Utilisateur utilisateur = utilisateursRepository.findById(id)
+                .orElseThrow(() -> new UtilisateurNexistePasException(id));
+        if (request.nom() != null) utilisateur.setNom(request.nom());
+        if (request.prenom() != null) utilisateur.setPrenom(request.prenom());
+        if (request.mail() != null) utilisateur.setMail(request.mail());
+        if (request.clearPassword() != null) utilisateur.setHashedPassword(hashPassword(request.clearPassword()));
+
+        return utilisateursRepository.save(utilisateur);
+    }
+
+
+    @Transactional
+    public Utilisateur patchUtilisateur(Integer id, PatchUtilisateurRequest request) {
+        Utilisateur utilisateur = utilisateursRepository.findById(id)
+                .orElseThrow(() -> new UtilisateurNexistePasException(id));
+        if (request.nom() != null) utilisateur.setNom(request.nom());
+        if (request.prenom() != null) utilisateur.setPrenom(request.prenom());
+        if (request.mail() != null) utilisateur.setMail(request.mail());
+        if (request.clearPassword() != null) utilisateur.setHashedPassword(hashPassword(request.clearPassword()));
+
+        return utilisateursRepository.save(utilisateur);
+    }
+
+    @Transactional
+    public Utilisateur postUtilisateur(RegisterUtilisateurRequest request){
+        try {
+            Utilisateur utilisateur = this.createUser(request.role(),request.nom(),request.prenom(),request.mail(),request.clearPassword());
+            return utilisateursRepository.save(utilisateur);
+        }catch (DataIntegrityViolationException exception){
+            throw new MailDejaUtiliseException(request.mail());
+        }
+    }
+}
+./main/java/fr/ico/gestico/Service/Geo/LocalisationService.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Service/Geo/LocalisationService.java =====
+
+package fr.ico.gestico.Service.Geo;
+
+import org.springframework.stereotype.Service;
+
+@Service
+public class LocalisationService {
+}
+./main/java/fr/ico/gestico/Service/Buildings/CampusService.java
+-e 
+===== FILE: ./main/java/fr/ico/gestico/Service/Buildings/CampusService.java =====
+
+package fr.ico.gestico.Service.Buildings;
+
+import fr.ico.gestico.Exception.CampusNexistePasException;
+import fr.ico.gestico.Models.Buildings.Campus;
+import fr.ico.gestico.Repository.CampusRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class CampusService {
+
+    @Autowired
+    CampusRepository cr;
+
+    public List<Campus> getAll(){
+        return cr.findAll();
+    }
+
+    public Campus createCampus(String nomCampus, String nomVille){
+        return new Campus(nomCampus,nomVille);
+        // Mettre localisation dynamique
+    };
+
+
+
+    public Campus getBy(String name){
+        return cr.findById(name).orElseThrow(()->new CampusNexistePasException(name));
+    }
+
+
+
+//    public Campus addCampus(){return new Campus()}
+}
