@@ -7,7 +7,7 @@ There are levels within each dimension which represent the fact that certain cla
 In a dimension, classes of neighboring levels are separated by a '>' where the greater side of the comparison operator is on the side of the higher level model class and the lesser side of the operator is on the side of the lower level model class.
 
 Some classes represent concepts/ideas that can be specified into different types or variations (example: "fruit" can be specified into "apple", "banana", or "orange"). When that is the case, the model class name is followed by the string "(type: <...; ...>)" containing a non-exaustive list (separated by ';') of the specific types/variations possible for the instances of this class. In the implementation, those types/variations will be represented in the form of an enumeration-typed field/attribute for the model class.
-Even further: For some classes that can have instances/objects of certain specific types/variations, the objects can sometimes have multiple specific types/variations attributes concurrently (example: a building can be both administrative and of type "faculty" if it has a lecture room as well as offices in it). In that case, in the implementation, the attribute will not be a singular enumeration-typed value but a list or an array (with some constraints like a size greater than 0). Anyway, when that is the case, there will be a "[]" following "type" in the declaration of the model class.
+Even further: For some classes that can have instances/objects of certain specific types/variations, the objects can sometimes have multiple specific types/variations attributes concurrently (example: a building can be both administrative and of type "faculty" if it has a lecture space as well as offices in it). In that case, in the implementation, the attribute will not be a singular enumeration-typed value but a list or an array (with some constraints like a size greater than 0). Anyway, when that is the case, there will be a "[]" following "type" in the declaration of the model class.
 
 ------
 Here are the model classes:
@@ -16,10 +16,10 @@ Resource dimension (3 levels)
 
 Campus
 > Building (type[]: faculty*; administration; research; residential; sports/physical practice, I need to figure out a proper/better name for this; library; service or technical pole, for things like cleaning units/staff, a security unit, a computer support unit, I also need to choose a single name or expression to call that; and other or special types)
-> Room (type[]: lecture hall; classroom; seminar room; tutorial room; meeting room; conference room; lab/laboratory, I think "laboratory" is not very used but its maybe more correct, idk, need to consider semantics; computer lab; studio, for things like art, design, music, or even dance; music room, small or medium sized; workshop room; office; reception; information desk; lounge; cafeteria; locker room; library room, with lots of bookshelves; study room, often in a library for group study or even individual study sometimes; storage room; server/IT room; restroom; maintenance room, auditorium; exhibition room; spectacle room; screening/cinema room; recital room; theatre; shop?, do some universities have shops? maybe, idk; kitchen; and other or special types)
+> Room (type[]: lecture hall; classroom; seminar space; tutorial space; meeting space; conference space; lab/laboratory, I think "laboratory" is not very used but its maybe more correct, idk, need to consider semantics; computer lab; studio, for things like art, design, music, or even dance; music space, small or medium sized; workshop space; office; reception; information desk; lounge; cafeteria; locker space; library space, with lots of bookshelves; study space, often in a library for group study or even individual study sometimes; storage space; server/IT space; restroom; maintenance space, auditorium; exhibition space; spectacle space; screening/cinema space; recital space; theatre; shop?, do some universities have shops? maybe, idk; kitchen; and other or special types)
 Should I also have types for roomms that are technically unconventional to call that way like halls, hallways, staircases, elevators, balconies, ...?
 I don't know for sure, but I think I should!
-Since a room can be used for a lot of things other than the primary intended purposes, this class will have a field/attribute "comment" or "note" for any additional comment to be made on them or their use, or their state.
+Since a space can be used for a lot of things other than the primary intended purposes, this class will have a field/attribute "comment" or "note" for any additional comment to be made on them or their use, or their state.
 
 
 Academic dimension (5, 6 or 7 levels, depending on some choices I have to make)
@@ -36,7 +36,7 @@ Academic dimension (5, 6 or 7 levels, depending on some choices I have to make)
 
 There will be links/associations between classes of the resource and academic dimensions (example: a Departement is located or uses a specific Building for its main activities)
 
-*about "faculty" building: I don't like that word because it doesn't convey enough the meaning that I want it to hold for this class which is to qualify a building that has mainly rooms for lectures, practical work sessions, exams, those kinds of thing, the rooms a university needs the most for teaching and attending students)
+*about "faculty" building: I don't like that word because it doesn't convey enough the meaning that I want it to hold for this class which is to qualify a building that has mainly spacies for lectures, practical work sessions, exams, those kinds of thing, the spacies a university needs the most for teaching and attending students)
 
 -------
 

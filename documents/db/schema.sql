@@ -132,10 +132,10 @@ CREATE TABLE department_degree_program (
     PRIMARY KEY(department_id, degree_program_id)
 );
 
-CREATE TABLE departement_building (
-    departement_id INT NOT NULL REFERENCES departement(i) ON DELETE CASCADE,
+CREATE TABLE department_building (
+    department_id INT NOT NULL REFERENCES department(id) ON DELETE CASCADE,
     building_id INT NOT NULL REFERENCES building(id) ON DELETE CASCADE,
-    PRIMARY KEY(departement_id, building_id)
+    PRIMARY KEY(department_id, building_id)
 );
 
 -- =========================================================

@@ -11,15 +11,15 @@ public record BuildingDTO(String codeBatiment,
     public static BuildingDTO from(Building building){
 
         List<RoomDTO> dtoList = building
-                .getSalles()
+                .getSpaces()
                 .stream()
                 .map(RoomDTO::from)
                 .toList();
 
         return new BuildingDTO(
-                building.getCodeBatiment(),
-                building.getAnneeConstruction(),
-                building.getCampusParent().getNomCampus(),
+                building.getCode(),
+                building.getYearOfConstruction(),
+                building.getCampus().getName(),
                 dtoList
         );
     }

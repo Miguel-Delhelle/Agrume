@@ -10,14 +10,14 @@ public record CampusDTO(String nomCampus,
     public static CampusDTO from(Campus campus){
 
         List<BuildingDTO> buildingDTOS =
-                campus.getBatiments()
+                campus.getBuildings()
                         .stream()
                         .map(BuildingDTO::from)
                         .toList();
 
         return new CampusDTO(
-                campus.getNomCampus(),
-                campus.getVille(),
+                campus.getName(),
+                campus.getCity(),
                 buildingDTOS
                 );
     }

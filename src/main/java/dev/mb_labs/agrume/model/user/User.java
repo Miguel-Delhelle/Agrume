@@ -1,85 +1,33 @@
 package dev.mb_labs.agrume.model.user;
 
+
+import dev.mb_labs.agrume.model.academic.Course;
 import jakarta.persistence.*;
 
+import java.util.Set;
+
 @Entity
-@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "role", discriminatorType = DiscriminatorType.STRING)
-public abstract class User {
+@Table(name = "user_")
+public class User {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    private Integer id;
-    private String nom;
-    private String prenom;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
 
-    @Column(nullable = false,unique = true)
-    private String mail;
+    @Column(name = "first_name", nullable = false)
+    private String firstName;
 
-    private String hashedPassword;
+    @Column(name = "last_name", nullable = false)
+    private String lastName;
 
-    @Transient
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private Role role;
 
-    protected User(){
+    @OneToMany(mappedBy = "professor")
+    private Set<Course> coursesTaught;
 
-    }
+    public User() {}
 
-    protected User(Role role, String nom, String prenom, String mail, String hashedPassword){
-        this.role = role;
-        this.nom = nom;
-        this.prenom = prenom;
-        this.mail = mail;
-        this.hashedPassword = hashedPassword;
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public String getNom() {
-        return nom;
-    }
-
-    public void setNom(String nom) {
-        this.nom = nom;
-    }
-
-    public String getPrenom() {
-        return prenom;
-    }
-
-    public void setPrenom(String prenom) {
-        this.prenom = prenom;
-    }
-
-    public String getMail() {
-        return mail;
-    }
-
-    public void setMail(String mail) {
-        this.mail = mail;
-    }
-
-    public String getHashedPassword() {
-        return hashedPassword;
-    }
-
-    public void setHashedPassword(String hashedPassword) {this.hashedPassword = hashedPassword; }
-
-
-    @Override
-    public String toString() {
-        return "Utilisateur{" +
-                "id=" + id +
-                ", nom='" + nom + '\'' +
-                ", prenom='" + prenom + '\'' +
-                ", mail='" + mail + '\'' +
-                ", role=" + role +
-                '}';
-    }
+    //getters and setters...
 }

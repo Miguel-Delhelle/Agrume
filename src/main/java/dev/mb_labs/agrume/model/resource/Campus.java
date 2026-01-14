@@ -1,57 +1,93 @@
 package dev.mb_labs.agrume.model.resource;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.*;
 
 import java.util.Set;
 import java.util.TreeSet;
 
 @Entity
+@Table(name = "campus")
 public class Campus {
 
     @Id
-    private String nomCampus;
-    private String ville;
-    @OneToMany
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    private String name;
+    private String city;
+    private String location;
+    private double latitude;
+    private double longitude;
+
+    @OneToMany(mappedBy = "campus", cascade = CascadeType.ALL)
     private Set<Building> buildings = new TreeSet<Building>();
-    //Localisation localisation;
+
 
     private Campus() {
     }
 
-    public Campus(String nomCampus, String ville) {
-        this.nomCampus = nomCampus;
-        this.ville = ville;
+    public Campus(String name, String city, String location) {
+        this.name = name;
+        this.city = city;
+        this.location = location;
     }
 
-    public Campus(String nomCampus, String ville, Set<Building> buildings) {
-        this.nomCampus = nomCampus;
-        this.ville = ville;
+    public Campus(String name, String city, String location, double latitude, double longitude, Set<Building> buildings) {
+        this.name = name;
+        this.city = city;
+        this.location = location;
+        this.latitude = latitude;
+        this.longitude = longitude;
         this.buildings = buildings;
     }
 
-    public String getNomCampus() {
-        return nomCampus;
+    public String getName() {
+        return name;
     }
 
-    public void setNomCampus(String nomCampus) {
-        this.nomCampus = nomCampus;
+    public void setName(String name) {
+        this.name = name;
     }
 
-    public String getVille() {
-        return ville;
+    public String getCity() {
+        return city;
     }
 
-    public void setVille(String ville) {
-        this.ville = ville;
+    public void setCity(String city) {
+        this.city = city;
     }
 
-    public Set<Building> getBatiments() {
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(double latitude) {
+        this.latitude = latitude;
+    }
+
+    public double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(double longitude) {
+        this.longitude = longitude;
+    }
+
+
+
+    public Set<Building> getBuildings() {
         return new TreeSet<>(buildings);
     }
 
-    public void addBatiment(Building batiments) {
-        this.buildings.add(batiments);
+    public void addBuilding(Building building) {
+        this.buildings.add(building);
     }
 }

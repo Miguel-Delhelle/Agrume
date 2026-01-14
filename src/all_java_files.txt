@@ -598,7 +598,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/builds/room")
+@RequestMapping("/api/builds/space")
 public class SalleController {
 }
 ./main/java/fr/ico/gestico/Exception/UtilisateurNonTrouveeException.java
@@ -937,16 +937,16 @@ public class Batiment {
     private Campus campusParent;
 
     @OneToMany
-    private Set<Salle> rooms = new TreeSet<Salle>();
+    private Set<Salle> spacies = new TreeSet<Salle>();
 
     private Batiment() {
     }
 
-    public Batiment(String codeBatiment, int anneeConstruction, Campus campusParent, Set<Salle> rooms) {
+    public Batiment(String codeBatiment, int anneeConstruction, Campus campusParent, Set<Salle> spacies) {
         this.codeBatiment = codeBatiment;
         this.anneeConstruction = anneeConstruction;
         this.campusParent = campusParent;
-        this.rooms = rooms;
+        this.spacies = spacies;
     }
 
     public String getCodeBatiment() {
@@ -974,11 +974,11 @@ public class Batiment {
     }
 
     public Set<Salle> getSalles() {
-        return rooms;
+        return spacies;
     }
 
-    public void setSalles(Set<Salle> rooms) {
-        this.rooms = rooms;
+    public void setSalles(Set<Salle> spacies) {
+        this.spacies = spacies;
     }
 }
 ./main/java/fr/ico/gestico/Models/Buildings/Campus.java
@@ -1264,13 +1264,13 @@ public record SalleDTO(String id,
                        String TYPE_SALLE,
                        int etage) {
 
-    public static SalleDTO from(Salle room){
-        return new SalleDTO(room.getId(),
-                room.getNumeroSalle(),
-                room.getBatiment().getCodeBatiment(),
-                room.getCapacite(),
-                room.getTypeSalle().name(),
-                room.getEtage());
+    public static SalleDTO from(Salle space){
+        return new SalleDTO(space.getId(),
+                space.getNumeroSalle(),
+                space.getBatiment().getCodeBatiment(),
+                space.getCapacite(),
+                space.getTypeSalle().name(),
+                space.getEtage());
     }
 }
 ./main/java/fr/ico/gestico/Dto/Buildings/Batiments/ToWorld/BatimentDTO.java

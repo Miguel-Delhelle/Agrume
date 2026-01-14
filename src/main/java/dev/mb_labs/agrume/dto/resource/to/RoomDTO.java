@@ -1,6 +1,6 @@
 package dev.mb_labs.agrume.dto.resource.to;
 
-import dev.mb_labs.agrume.model.resource.Room;
+import dev.mb_labs.agrume.model.resource.Space;
 
 public record RoomDTO(String id,
                       int numeroSalle,
@@ -9,12 +9,12 @@ public record RoomDTO(String id,
                       String TYPE_SALLE,
                       int etage) {
 
-    public static RoomDTO from(Room room){
-        return new RoomDTO(room.getId(),
-                room.getNumeroSalle(),
-                room.getBatiment().getCodeBatiment(),
-                room.getCapacite(),
-                room.getTypeSalle().name(),
-                room.getEtage());
+    public static RoomDTO from(Space space){
+        return new RoomDTO(space.getId(),
+                space.getNumber(),
+                space.getBuilding().getCode(),
+                space.getCapacity(),
+                space.getTypeSalle().name(),
+                space.getFloor());
     }
 }

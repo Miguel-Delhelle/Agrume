@@ -1,65 +1,99 @@
 package dev.mb_labs.agrume.model.resource;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.*;
 
 import java.util.Set;
 import java.util.TreeSet;
 
 @Entity
+@Table(name = "building")
 public class Building {
 
     @Id
-    private String codeBatiment;
-    private int anneeConstruction;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    private String name;
+    private String code;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private BuildingType type;
+
+
+    private int yearOfConstruction;
 
     @ManyToOne
-    private Campus campusParent;
+    @JoinColumn(name = "campus_id")
+    private Campus campus;
 
-    @OneToMany
-    private Set<Room> rooms = new TreeSet<Room>();
+    @OneToMany(mappedBy = "building", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<Space> spaces = new TreeSet<Space>();
 
     private Building() {
     }
 
-    public Building(String codeBatiment, int anneeConstruction, Campus campusParent, Set<Room> rooms) {
-        this.codeBatiment = codeBatiment;
-        this.anneeConstruction = anneeConstruction;
-        this.campusParent = campusParent;
-        this.rooms = rooms;
+    public Building(String name, String code, BuildingType type, int yearOfConstruction, Campus campus, Set<Space> spaces) {
+        this.name = name;
+        this.code = code;
+        this.type = type;
+        this.yearOfConstruction = yearOfConstruction;
+        this.campus = campus;
+        this.spaces = spaces;
     }
 
-    public String getCodeBatiment() {
-        return codeBatiment;
+    public String getCode() {
+        return code;
     }
 
-    public void setCodeBatiment(String codeBatiment) {
-        this.codeBatiment = codeBatiment;
+    public void setCode(String code) {
+        this.code = code;
     }
 
-    public int getAnneeConstruction() {
-        return anneeConstruction;
+    public int getYearOfConstruction() {
+        return yearOfConstruction;
     }
 
-    public void setAnneeConstruction(int anneeConstruction) {
-        this.anneeConstruction = anneeConstruction;
+    public void setYearOfConstruction(int yearOfConstruction) {
+        this.yearOfConstruction = yearOfConstruction;
     }
 
-    public Campus getCampusParent() {
-        return campusParent;
+
+    public String getName() {
+        return name;
     }
 
-    public void setCampusParent(Campus campusParent) {
-        this.campusParent = campusParent;
+    public void setName(String name) {
+        this.name = name;
     }
 
-    public Set<Room> getSalles() {
-        return rooms;
+    public BuildingType getType() {
+        return type;
     }
 
-    public void setSalles(Set<Room> rooms) {
-        this.rooms = rooms;
+    public void setType(BuildingType type) {
+        this.type = type;
+    }
+
+
+
+    public Campus getCampus() {
+        return campus;
+    }
+
+    public void setCampus(Campus campus) {
+        this.campus = campus;
+    }
+
+    public Set<Space> getSpaces() {
+        return spaces;
+    }
+
+    public void setSpaces(Set<Space> spaces) {
+        this.spaces = spaces;
+    }
+
+    public void addSpace(Space space) {
+        this.spaces.add(space);
     }
 }
