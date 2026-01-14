@@ -5,12 +5,12 @@
 package fr.ico.gestico.Controllers.Utilisateurs;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import fr.ico.gestico.Dto.Utilisateurs.FromWorld.RegisterUtilisateurRequest;
-import fr.ico.gestico.Dto.Utilisateurs.FromWorld.PutUtilisateurRequest;
-import fr.ico.gestico.Models.Utilisateurs.Etudiant;
-import fr.ico.gestico.Models.Utilisateurs.Role;
-import fr.ico.gestico.Models.Utilisateurs.Utilisateur;
-import fr.ico.gestico.Service.Utilisateurs.UtilisateursService;
+import FromWorld.Utilisateurs.Dto.fr.ico.gestico.RegisterUtilisateurRequest;
+import FromWorld.Utilisateurs.Dto.fr.ico.gestico.PutUtilisateurRequest;
+import Utilisateurs.Models.fr.ico.gestico.Etudiant;
+import Utilisateurs.Models.fr.ico.gestico.Role;
+import Utilisateurs.Models.fr.ico.gestico.Utilisateur;
+import Utilisateurs.Service.fr.ico.gestico.UtilisateursService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -124,14 +124,14 @@ class GesticoApplicationTests {
 
 package fr.ico.gestico.Service.Utilisateurs;
 
-import fr.ico.gestico.Dto.Utilisateurs.FromWorld.PatchUtilisateurRequest;
-import fr.ico.gestico.Dto.Utilisateurs.FromWorld.PutUtilisateurRequest;
-import fr.ico.gestico.Dto.Utilisateurs.FromWorld.RegisterUtilisateurRequest;
-import fr.ico.gestico.Exception.MailDejaUtiliseException;
-import fr.ico.gestico.Exception.UtilisateurNexistePasException;
-import fr.ico.gestico.Exception.UtilisateurNonTrouveeException;
+import FromWorld.Utilisateurs.Dto.fr.ico.gestico.PatchUtilisateurRequest;
+import FromWorld.Utilisateurs.Dto.fr.ico.gestico.PutUtilisateurRequest;
+import FromWorld.Utilisateurs.Dto.fr.ico.gestico.RegisterUtilisateurRequest;
+import Exception.fr.ico.gestico.MailDejaUtiliseException;
+import Exception.fr.ico.gestico.UtilisateurNexistePasException;
+import Exception.fr.ico.gestico.UtilisateurNonTrouveeException;
 import fr.ico.gestico.Models.Utilisateurs.*;
-import fr.ico.gestico.Repository.UtilisateursRepository;
+import Repository.fr.ico.gestico.UtilisateursRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -250,9 +250,9 @@ class UtilisateursServiceTest {
 
     @Test
     void findById_ShouldReturnUtilisateur_WhenFound() {
-        Etudiant etudiant = new Etudiant("E", "P", "m@m.com", "p");
-        etudiant.setId(1);
-        when(utilisateursRepository.findById(1)).thenReturn(Optional.of(etudiant));
+        Etudiant student = new Etudiant("E", "P", "m@m.com", "p");
+        student.setId(1);
+        when(utilisateursRepository.findById(1)).thenReturn(Optional.of(student));
 
         Utilisateur result = utilisateursService.findById(1);
 
@@ -387,9 +387,9 @@ class UtilisateursServiceTest {
 
 package fr.ico.gestico;
 
-import fr.ico.gestico.Models.Utilisateurs.Role;
-import fr.ico.gestico.Repository.UtilisateursRepository;
-import fr.ico.gestico.Service.Utilisateurs.UtilisateursService;
+import Utilisateurs.Models.fr.ico.gestico.Role;
+import Repository.fr.ico.gestico.UtilisateursRepository;
+import Utilisateurs.Service.fr.ico.gestico.UtilisateursService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -426,8 +426,8 @@ public class GesticoApplication {
 
 package fr.ico.gestico.Controllers;
 
-import fr.ico.gestico.Exception.MailDejaUtiliseException;
-import fr.ico.gestico.Exception.UtilisateurNexistePasException;
+import Exception.fr.ico.gestico.MailDejaUtiliseException;
+import Exception.fr.ico.gestico.UtilisateurNexistePasException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -467,12 +467,12 @@ public class GlobalExceptionHandler {
 
 package fr.ico.gestico.Controllers.Utilisateurs;
 
-import fr.ico.gestico.Dto.Utilisateurs.FromWorld.RegisterUtilisateurRequest;
-import fr.ico.gestico.Dto.Utilisateurs.FromWorld.PatchUtilisateurRequest;
-import fr.ico.gestico.Dto.Utilisateurs.FromWorld.PutUtilisateurRequest;
-import fr.ico.gestico.Dto.Utilisateurs.ToWorld.UtilisateurDTO;
-import fr.ico.gestico.Models.Utilisateurs.Utilisateur;
-import fr.ico.gestico.Service.Utilisateurs.UtilisateursService;
+import FromWorld.Utilisateurs.Dto.fr.ico.gestico.RegisterUtilisateurRequest;
+import FromWorld.Utilisateurs.Dto.fr.ico.gestico.PatchUtilisateurRequest;
+import FromWorld.Utilisateurs.Dto.fr.ico.gestico.PutUtilisateurRequest;
+import ToWorld.Utilisateurs.Dto.fr.ico.gestico.UtilisateurDTO;
+import Utilisateurs.Models.fr.ico.gestico.Utilisateur;
+import Utilisateurs.Service.fr.ico.gestico.UtilisateursService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -499,8 +499,8 @@ public class UtilisateursController {
 
     @GetMapping("/{id}")
     public ResponseEntity<UtilisateurDTO> getUserById(@PathVariable Integer id) {
-        Utilisateur utilisateur = utilisateursService.findById(id);
-        return ResponseEntity.ok(UtilisateurDTO.from(utilisateur));
+        Utilisateur user = utilisateursService.findById(id);
+        return ResponseEntity.ok(UtilisateurDTO.from(user));
     }
 
     @GetMapping("/search")
@@ -530,10 +530,10 @@ public class UtilisateursController {
          //PUT /api/users/{id}
         @PutMapping("/{id}")
         public ResponseEntity<UtilisateurDTO> updateUser(@PathVariable Integer id,@RequestBody PutUtilisateurRequest put) {
-            UtilisateurDTO utilisateur = UtilisateurDTO.from(utilisateursService.putUtilisateur (id, put));
+            UtilisateurDTO user = UtilisateurDTO.from(utilisateursService.putUtilisateur (id, put));
             return ResponseEntity
                     .status(HttpStatus.ACCEPTED)
-                    .body(utilisateur);
+                    .body(user);
         }
 
 //    /* =======================
@@ -543,10 +543,10 @@ public class UtilisateursController {
 //        // PATCH /api/users/{id}
         @PatchMapping("/{id}")
         public ResponseEntity<UtilisateurDTO> patchUser(@PathVariable Integer id, @Valid @RequestBody PatchUtilisateurRequest patch){
-            UtilisateurDTO utilisateur = UtilisateurDTO.from(utilisateursService.patchUtilisateur (id, patch));
+            UtilisateurDTO user = UtilisateurDTO.from(utilisateursService.patchUtilisateur (id, patch));
             return ResponseEntity
                     .status(HttpStatus.ACCEPTED)
-                    .body(utilisateur);
+                    .body(user);
         }
 //
 //    /* =======================
@@ -615,7 +615,7 @@ public class UtilisateurNonTrouveeException extends RuntimeException {
     String nom;
 
     public UtilisateurNonTrouveeException(String mail){
-        super("L'utilisateur :"+mail+" est introuvable");
+        super("L'user :"+mail+" est introuvable");
         this.mail = mail;
 
     }
@@ -647,7 +647,7 @@ public class UtilisateurNexistePasException extends RuntimeException {
     Integer id;
 
     public UtilisateurNexistePasException(Integer id) {
-        super("l'utilisateur: "+id+" n'existe pas");
+        super("l'user: "+id+" n'existe pas");
         this.id = id;
     }
 
@@ -863,7 +863,7 @@ public class Enseignant extends Utilisateur {
 
 package fr.ico.gestico.Models.Compo;
 
-import fr.ico.gestico.Models.Utilisateurs.Enseignant;
+import Utilisateurs.Models.fr.ico.gestico.Enseignant;
 import jakarta.persistence.OneToOne;
 
 public class Composante {
@@ -881,7 +881,7 @@ public class Composante {
 
 package fr.ico.gestico.Models.Compo;
 
-import fr.ico.gestico.Models.Utilisateurs.Enseignant;
+import Utilisateurs.Models.fr.ico.gestico.Enseignant;
 import jakarta.persistence.OneToMany;
 
 import java.util.Set;
@@ -937,16 +937,16 @@ public class Batiment {
     private Campus campusParent;
 
     @OneToMany
-    private Set<Salle> salles = new TreeSet<Salle>();
+    private Set<Salle> rooms = new TreeSet<Salle>();
 
     private Batiment() {
     }
 
-    public Batiment(String codeBatiment, int anneeConstruction, Campus campusParent, Set<Salle> salles) {
+    public Batiment(String codeBatiment, int anneeConstruction, Campus campusParent, Set<Salle> rooms) {
         this.codeBatiment = codeBatiment;
         this.anneeConstruction = anneeConstruction;
         this.campusParent = campusParent;
-        this.salles = salles;
+        this.rooms = rooms;
     }
 
     public String getCodeBatiment() {
@@ -974,11 +974,11 @@ public class Batiment {
     }
 
     public Set<Salle> getSalles() {
-        return salles;
+        return rooms;
     }
 
-    public void setSalles(Set<Salle> salles) {
-        this.salles = salles;
+    public void setSalles(Set<Salle> rooms) {
+        this.rooms = rooms;
     }
 }
 ./main/java/fr/ico/gestico/Models/Buildings/Campus.java
@@ -987,7 +987,7 @@ public class Batiment {
 
 package fr.ico.gestico.Models.Buildings;
 
-import fr.ico.gestico.Models.Geo.Localisation;
+import Geo.Models.fr.ico.gestico.Localisation;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
@@ -1002,7 +1002,7 @@ public class Campus {
     private String nomCampus;
     private String ville;
     @OneToMany
-    private Set<Batiment> batiments = new TreeSet<Batiment>();
+    private Set<Batiment> buildings = new TreeSet<Batiment>();
     //Localisation localisation;
 
     private Campus() {
@@ -1013,10 +1013,10 @@ public class Campus {
         this.ville = ville;
     }
 
-    public Campus(String nomCampus, String ville, Set<Batiment> batiments) {
+    public Campus(String nomCampus, String ville, Set<Batiment> buildings) {
         this.nomCampus = nomCampus;
         this.ville = ville;
-        this.batiments = batiments;
+        this.buildings = buildings;
     }
 
     public String getNomCampus() {
@@ -1036,11 +1036,11 @@ public class Campus {
     }
 
     public Set<Batiment> getBatiments() {
-        return new TreeSet<>(batiments);
+        return new TreeSet<>(buildings);
     }
 
-    public void addBatiment(Batiment batiments) {
-        this.batiments.add(batiments);
+    public void addBatiment(Batiment buildings) {
+        this.buildings.add(buildings);
     }
 }
 ./main/java/fr/ico/gestico/Models/Buildings/TypeSalle.java
@@ -1077,20 +1077,20 @@ public class Salle {
 
     @ManyToOne
     @JoinColumn(name = "batiment_code_batiment")
-    private Batiment batiment;
+    private Batiment building;
     private Integer capacite;
-    private TypeSalle typeSalle;
+    private TypeSalle spaceType;
     private int etage;
 
     public Salle() {
     }
 
-    public Salle(int numeroSalle, Batiment batiment, Integer capacite, TypeSalle typeSalle, int etage) {
+    public Salle(int numeroSalle, Batiment building, Integer capacite, TypeSalle spaceType, int etage) {
         this.numeroSalle = numeroSalle;
         this.capacite = capacite;
-        this.typeSalle = typeSalle;
+        this.spaceType = spaceType;
         this.etage = etage;
-        this.batiment = batiment;
+        this.building = building;
         this.setId();
     }
 
@@ -1098,8 +1098,8 @@ public class Salle {
         String newID = this.getBatiment().getCodeBatiment()+"_"+this.numeroSalle;
         this.id = newID;
     }
-    public void setId(Batiment batiment,int numeroSalle) {
-        String newID = batiment+"_"+numeroSalle;
+    public void setId(Batiment building,int numeroSalle) {
+        String newID = building+"_"+numeroSalle;
         this.id = id;
     }
 
@@ -1124,11 +1124,11 @@ public class Salle {
     }
 
     public TypeSalle getTypeSalle() {
-        return typeSalle;
+        return spaceType;
     }
 
-    public void setTypeSalle(TypeSalle typeSalle) {
-        this.typeSalle = typeSalle;
+    public void setTypeSalle(TypeSalle spaceType) {
+        this.spaceType = spaceType;
     }
 
     public int getEtage() {
@@ -1140,11 +1140,11 @@ public class Salle {
     }
 
     public Batiment getBatiment() {
-        return batiment;
+        return building;
     }
 
-    public void setBatiment(Batiment batiment) {
-        this.batiment = batiment;
+    public void setBatiment(Batiment building) {
+        this.building = building;
     }
 
 }
@@ -1154,7 +1154,7 @@ public class Salle {
 
 package fr.ico.gestico.Dto.Utilisateurs.FromWorld;
 
-import fr.ico.gestico.Models.Utilisateurs.Role;
+import Utilisateurs.Models.fr.ico.gestico.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -1171,7 +1171,7 @@ public record PatchUtilisateurRequest(String nom,
 
 package fr.ico.gestico.Dto.Utilisateurs.FromWorld;
 
-import fr.ico.gestico.Models.Utilisateurs.Role;
+import Utilisateurs.Models.fr.ico.gestico.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -1188,7 +1188,7 @@ public record RegisterUtilisateurRequest(@NotNull Role role,
 
 package fr.ico.gestico.Dto.Utilisateurs.FromWorld;
 
-import fr.ico.gestico.Models.Utilisateurs.Role;
+import Utilisateurs.Models.fr.ico.gestico.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -1205,17 +1205,17 @@ public record PutUtilisateurRequest(@NotBlank String nom,
 
 package fr.ico.gestico.Dto.Utilisateurs.ToWorld;
 
-import fr.ico.gestico.Models.Utilisateurs.Utilisateur;
+import Utilisateurs.Models.fr.ico.gestico.Utilisateur;
 
 public record UtilisateurDTO(Integer id, String prenom, String nom, String mail) {
 
-    public static UtilisateurDTO from(Utilisateur utilisateur){
+    public static UtilisateurDTO from(Utilisateur user){
         Integer id;
         String prenom, nom, mail;
-        id = utilisateur.getId();
-        prenom = utilisateur.getPrenom();
-        nom = utilisateur.getNom();
-        mail = utilisateur.getMail();
+        id = user.getId();
+        prenom = user.getPrenom();
+        nom = user.getNom();
+        mail = user.getMail();
         return new UtilisateurDTO(id,prenom,nom,mail);
     }
 }
@@ -1225,9 +1225,9 @@ public record UtilisateurDTO(Integer id, String prenom, String nom, String mail)
 
 package fr.ico.gestico.Dto.Buildings.Campus.ToWorld;
 
-import fr.ico.gestico.Dto.Buildings.Batiments.ToWorld.BatimentDTO;
-import fr.ico.gestico.Models.Buildings.Batiment;
-import fr.ico.gestico.Models.Buildings.Campus;
+import ToWorld.Batiments.Buildings.Dto.fr.ico.gestico.BatimentDTO;
+import Buildings.Models.fr.ico.gestico.Batiment;
+import Buildings.Models.fr.ico.gestico.Campus;
 
 import java.util.List;
 
@@ -1236,7 +1236,7 @@ public record CampusDTO(String nomCampus,
                         List<BatimentDTO> batimentDTOList) {
     public static CampusDTO from(Campus campus){
 
-        List<BatimentDTO> batimentDTOS =
+        List<BatimentDTO> buildingDTOS =
                 campus.getBatiments()
                         .stream()
                         .map(BatimentDTO::from)
@@ -1245,7 +1245,7 @@ public record CampusDTO(String nomCampus,
         return new CampusDTO(
                 campus.getNomCampus(),
                 campus.getVille(),
-                batimentDTOS
+                buildingDTOS
                 );
     }
 }
@@ -1255,22 +1255,22 @@ public record CampusDTO(String nomCampus,
 
 package fr.ico.gestico.Dto.Buildings.Salle.ToWorld;
 
-import fr.ico.gestico.Models.Buildings.Salle;
+import Buildings.Models.fr.ico.gestico.Salle;
 
 public record SalleDTO(String id,
                        int numeroSalle,
-                       String batiment,
+                       String building,
                        int capacite,
                        String TYPE_SALLE,
                        int etage) {
 
-    public static SalleDTO from(Salle salle){
-        return new SalleDTO(salle.getId(),
-                salle.getNumeroSalle(),
-                salle.getBatiment().getCodeBatiment(),
-                salle.getCapacite(),
-                salle.getTypeSalle().name(),
-                salle.getEtage());
+    public static SalleDTO from(Salle room){
+        return new SalleDTO(room.getId(),
+                room.getNumeroSalle(),
+                room.getBatiment().getCodeBatiment(),
+                room.getCapacite(),
+                room.getTypeSalle().name(),
+                room.getEtage());
     }
 }
 ./main/java/fr/ico/gestico/Dto/Buildings/Batiments/ToWorld/BatimentDTO.java
@@ -1279,9 +1279,9 @@ public record SalleDTO(String id,
 
 package fr.ico.gestico.Dto.Buildings.Batiments.ToWorld;
 
-import fr.ico.gestico.Dto.Buildings.Salle.ToWorld.SalleDTO;
-import fr.ico.gestico.Models.Buildings.Batiment;
-import fr.ico.gestico.Models.Buildings.Salle;
+import ToWorld.Salle.Buildings.Dto.fr.ico.gestico.SalleDTO;
+import Buildings.Models.fr.ico.gestico.Batiment;
+import Buildings.Models.fr.ico.gestico.Salle;
 
 import java.util.List;
 
@@ -1289,18 +1289,18 @@ public record BatimentDTO(String codeBatiment,
                           int anneeConstruction,
                           String nomCampus,
                           List<SalleDTO> salleList) {
-    public static BatimentDTO from(Batiment batiment){
+    public static BatimentDTO from(Batiment building){
 
-        List<SalleDTO> dtoList = batiment
+        List<SalleDTO> dtoList = building
                 .getSalles()
                 .stream()
                 .map(SalleDTO::from)
                 .toList();
 
         return new BatimentDTO(
-                batiment.getCodeBatiment(),
-                batiment.getAnneeConstruction(),
-                batiment.getCampusParent().getNomCampus(),
+                building.getCodeBatiment(),
+                building.getAnneeConstruction(),
+                building.getCampusParent().getNomCampus(),
                 dtoList
         );
     }
@@ -1420,7 +1420,7 @@ public class LoggingConfig {
 
 package fr.ico.gestico.Repository;
 
-import fr.ico.gestico.Models.Buildings.Salle;
+import Buildings.Models.fr.ico.gestico.Salle;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -1433,7 +1433,7 @@ public interface SalleRepository extends JpaRepository<Salle,String> {
 
 package fr.ico.gestico.Repository;
 
-import fr.ico.gestico.Models.Buildings.Campus;
+import Buildings.Models.fr.ico.gestico.Campus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -1446,7 +1446,7 @@ public interface CampusRepository extends JpaRepository<Campus,String> {
 
 package fr.ico.gestico.Repository;
 
-import fr.ico.gestico.Models.Buildings.Batiment;
+import Buildings.Models.fr.ico.gestico.Batiment;
 import jakarta.persistence.Entity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -1460,7 +1460,7 @@ public interface BatimentRepository extends JpaRepository<Batiment,String> {
 
 package fr.ico.gestico.Repository;
 
-import fr.ico.gestico.Models.Utilisateurs.Utilisateur;
+import Utilisateurs.Models.fr.ico.gestico.Utilisateur;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -1486,14 +1486,14 @@ public interface UtilisateursRepository extends JpaRepository<Utilisateur, Integ
 
 package fr.ico.gestico.Service.Utilisateurs;
 
-import fr.ico.gestico.Dto.Utilisateurs.FromWorld.PatchUtilisateurRequest;
-import fr.ico.gestico.Dto.Utilisateurs.FromWorld.PutUtilisateurRequest;
-import fr.ico.gestico.Dto.Utilisateurs.FromWorld.RegisterUtilisateurRequest;
-import fr.ico.gestico.Exception.MailDejaUtiliseException;
-import fr.ico.gestico.Exception.UtilisateurNexistePasException;
-import fr.ico.gestico.Exception.UtilisateurNonTrouveeException;
+import FromWorld.Utilisateurs.Dto.fr.ico.gestico.PatchUtilisateurRequest;
+import FromWorld.Utilisateurs.Dto.fr.ico.gestico.PutUtilisateurRequest;
+import FromWorld.Utilisateurs.Dto.fr.ico.gestico.RegisterUtilisateurRequest;
+import Exception.fr.ico.gestico.MailDejaUtiliseException;
+import Exception.fr.ico.gestico.UtilisateurNexistePasException;
+import Exception.fr.ico.gestico.UtilisateurNonTrouveeException;
 import fr.ico.gestico.Models.Utilisateurs.*;
-import fr.ico.gestico.Repository.UtilisateursRepository;
+import Repository.fr.ico.gestico.UtilisateursRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -1516,12 +1516,12 @@ public class UtilisateursService {
 
 
     /**
-     * Méthode permettant de créer un utilisateur
+     * Méthode permettant de créer un user
      *
-     * @param role Le role de l'utilisateur
+     * @param role Le role de l'user
      * @see Role
      * @param clearPassword le mot de passe est haché par la méthode
-     * @return Le retour est l'utilisateur créer pa la factory
+     * @return Le retour est l'user créer pa la factory
      */
     public Utilisateur createUser(Role role,String nom, String prenom, String mail, String clearPassword){
         String hashedPassword = this.hashPassword(clearPassword);
@@ -1560,41 +1560,41 @@ public class UtilisateursService {
 
     @Transactional
     public void delete(Integer id) {
-        Utilisateur utilisateur = utilisateursRepository.findById(id)
+        Utilisateur user = utilisateursRepository.findById(id)
                 .orElseThrow(() -> new UtilisateurNexistePasException(id));
-        utilisateursRepository.delete(utilisateur);
+        utilisateursRepository.delete(user);
     }
 
     @Transactional
     public Utilisateur putUtilisateur(Integer id, PutUtilisateurRequest request) {
-        Utilisateur utilisateur = utilisateursRepository.findById(id)
+        Utilisateur user = utilisateursRepository.findById(id)
                 .orElseThrow(() -> new UtilisateurNexistePasException(id));
-        if (request.nom() != null) utilisateur.setNom(request.nom());
-        if (request.prenom() != null) utilisateur.setPrenom(request.prenom());
-        if (request.mail() != null) utilisateur.setMail(request.mail());
-        if (request.clearPassword() != null) utilisateur.setHashedPassword(hashPassword(request.clearPassword()));
+        if (request.nom() != null) user.setNom(request.nom());
+        if (request.prenom() != null) user.setPrenom(request.prenom());
+        if (request.mail() != null) user.setMail(request.mail());
+        if (request.clearPassword() != null) user.setHashedPassword(hashPassword(request.clearPassword()));
 
-        return utilisateursRepository.save(utilisateur);
+        return utilisateursRepository.save(user);
     }
 
 
     @Transactional
     public Utilisateur patchUtilisateur(Integer id, PatchUtilisateurRequest request) {
-        Utilisateur utilisateur = utilisateursRepository.findById(id)
+        Utilisateur user = utilisateursRepository.findById(id)
                 .orElseThrow(() -> new UtilisateurNexistePasException(id));
-        if (request.nom() != null) utilisateur.setNom(request.nom());
-        if (request.prenom() != null) utilisateur.setPrenom(request.prenom());
-        if (request.mail() != null) utilisateur.setMail(request.mail());
-        if (request.clearPassword() != null) utilisateur.setHashedPassword(hashPassword(request.clearPassword()));
+        if (request.nom() != null) user.setNom(request.nom());
+        if (request.prenom() != null) user.setPrenom(request.prenom());
+        if (request.mail() != null) user.setMail(request.mail());
+        if (request.clearPassword() != null) user.setHashedPassword(hashPassword(request.clearPassword()));
 
-        return utilisateursRepository.save(utilisateur);
+        return utilisateursRepository.save(user);
     }
 
     @Transactional
     public Utilisateur postUtilisateur(RegisterUtilisateurRequest request){
         try {
-            Utilisateur utilisateur = this.createUser(request.role(),request.nom(),request.prenom(),request.mail(),request.clearPassword());
-            return utilisateursRepository.save(utilisateur);
+            Utilisateur user = this.createUser(request.role(),request.nom(),request.prenom(),request.mail(),request.clearPassword());
+            return utilisateursRepository.save(user);
         }catch (DataIntegrityViolationException exception){
             throw new MailDejaUtiliseException(request.mail());
         }
@@ -1617,9 +1617,9 @@ public class LocalisationService {
 
 package fr.ico.gestico.Service.Buildings;
 
-import fr.ico.gestico.Exception.CampusNexistePasException;
-import fr.ico.gestico.Models.Buildings.Campus;
-import fr.ico.gestico.Repository.CampusRepository;
+import Exception.fr.ico.gestico.CampusNexistePasException;
+import Buildings.Models.fr.ico.gestico.Campus;
+import Repository.fr.ico.gestico.CampusRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

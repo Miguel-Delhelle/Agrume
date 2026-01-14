@@ -1,0 +1,213 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+' =========================
+' ENUMS
+' =========================
+
+enum AcademicUnitType {
+  Faculty
+  School
+  College
+  Institute
+  Other
+}
+
+enum DegreeProgramType {
+  Bachelor
+  Master
+  Doctorate
+  Other
+}
+
+enum SessionType {
+  Lecture
+  Tutorial
+  Seminar
+  Lab
+  Practical
+  Workshop
+  Exam
+  Assessment
+  Special
+}
+
+enum BuildingType {
+  Academic
+  Administrative
+  Research
+  Residential
+  Sports
+  Library
+  StudentServices
+  TechnicalServices
+  Other
+}
+
+enum SpaceType {
+  LectureHall
+  Classroom
+  SeminarRoom
+  TutorialRoom
+  Lab
+  ComputerLab
+  Studio
+  Workshop
+  Office
+  MeetingRoom
+  ConferenceRoom
+  Auditorium
+  ExhibitionSpace
+  Theatre
+  Cinema
+  LibraryRoom
+  StudyRoom
+  Lounge
+  Cafeteria
+  Kitchen
+  Shop
+  LockerRoom
+  Restroom
+  Storage
+  ServerRoom
+  MaintenanceRoom
+  CirculationSpace
+  Staircase
+  Elevator
+  Balcony
+  Other
+}
+
+' =========================
+' ACADEMIC DIMENSION
+' =========================
+
+class AcademicUnit {
+  id : int
+  type : AcademicUnitType
+  name : String
+  shortName : String
+}
+
+class Department {
+  id : int
+  name : String
+  staffCount : int
+}
+
+class DegreeProgram {
+  id : int
+  field : String
+  type : DegreeProgramType
+  major : String
+  specialization : String | null
+}
+
+class Course {
+  id : int
+  name : String
+  code : String
+}
+
+class Session {
+  id : int
+  type : SessionType
+  startTime : DateTime
+  endTime : DateTime
+}
+
+' =========================
+' RESOURCE / FACILITIES DIMENSION
+' =========================
+
+class Campus {
+  id : int
+  name : String
+
+  city : String
+  location : String
+  latitude : Float
+  longitude : Float
+}
+
+class Building {
+  id : int
+  name : String
+  code : String
+  yearOfConstruction : int
+  type : BuildingType
+}
+
+abstract class Space {
+  id : int
+  note : String
+  floor : int
+  number : int
+  type : SpaceType
+
+  location : String
+}
+
+class Room {
+  capacity : int
+  wheelchairAccess : boolean
+}
+
+class CirculationSpace {
+  surfaceArea : float
+}
+
+class TechnicalSpace {
+  restricted : boolean
+}
+
+' =========================
+' INHERITANCE
+' =========================
+
+enum Role {
+  Student
+  Professor
+  Manager
+  Administrator
+}
+
+class User {
+  id : int
+  firstName : String
+  lastName : String
+  role : Role
+}
+
+' =========================
+' INHERITANCE
+' =========================
+
+Room --|> Space
+CirculationSpace --|> Space
+TechnicalSpace --|> Space
+
+' =========================
+' ASSOCIATIONS
+' =========================
+
+AcademicUnit "1" -- "0..*" Department
+AcademicUnit "1" -- "0..*" DegreeProgram
+User "1" -- "0..2" AcademicUnit
+
+Department "0..*" -- "0..*" Course
+DegreeProgram "1" -- "0..*" Course
+
+Department "0..3" -- "0..*" DegreeProgram
+Department "1..2" -- "1..4" Building
+
+User "1" -- "1..5" Course
+User "1" -- "1..2" DegreeProgram
+User "1" -- "1..2" Department
+Course "1" -- "0..*" Session
+Session "1" -- "1..*" Room
+
+Campus "1" -- "1..*" Building
+Building "1" -- "1..*" Space
+
+@enduml

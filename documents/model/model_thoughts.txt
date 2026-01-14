@@ -1,0 +1,54 @@
+------
+Pre-notes/remarks about the model:
+
+There are 2 dimensions/aspects in this class model: Academic dimension and Physical/Spatial dimension (maybe I'll find a better word or expression than "physical" because it doesn't please me, "Resource" maybe, I like that)
+
+There are levels within each dimension which represent the fact that certain classes have a higher level of abstraction or encompass more concepts than some, they represent a bigger concept or are a bigger umbrella word/expression for ideas/concepts in the university management context. Sometimes I say that a higher level class object is "divided" into objects of the next lower level but I don't mean "divided" literally, it's more like the objects are encompassed or owned by the higher level class object.
+In a dimension, classes of neighboring levels are separated by a '>' where the greater side of the comparison operator is on the side of the higher level model class and the lesser side of the operator is on the side of the lower level model class.
+
+Some classes represent concepts/ideas that can be specified into different types or variations (example: "fruit" can be specified into "apple", "banana", or "orange"). When that is the case, the model class name is followed by the string "(type: <...; ...>)" containing a non-exaustive list (separated by ';') of the specific types/variations possible for the instances of this class. In the implementation, those types/variations will be represented in the form of an enumeration-typed field/attribute for the model class.
+Even further: For some classes that can have instances/objects of certain specific types/variations, the objects can sometimes have multiple specific types/variations attributes concurrently (example: a building can be both administrative and of type "faculty" if it has a lecture room as well as offices in it). In that case, in the implementation, the attribute will not be a singular enumeration-typed value but a list or an array (with some constraints like a size greater than 0). Anyway, when that is the case, there will be a "[]" following "type" in the declaration of the model class.
+
+------
+Here are the model classes:
+
+Resource dimension (3 levels)
+
+Campus
+> Building (type[]: faculty*; administration; research; residential; sports/physical practice, I need to figure out a proper/better name for this; library; service or technical pole, for things like cleaning units/staff, a security unit, a computer support unit, I also need to choose a single name or expression to call that; and other or special types)
+> Room (type[]: lecture hall; classroom; seminar room; tutorial room; meeting room; conference room; lab/laboratory, I think "laboratory" is not very used but its maybe more correct, idk, need to consider semantics; computer lab; studio, for things like art, design, music, or even dance; music room, small or medium sized; workshop room; office; reception; information desk; lounge; cafeteria; locker room; library room, with lots of bookshelves; study room, often in a library for group study or even individual study sometimes; storage room; server/IT room; restroom; maintenance room, auditorium; exhibition room; spectacle room; screening/cinema room; recital room; theatre; shop?, do some universities have shops? maybe, idk; kitchen; and other or special types)
+Should I also have types for roomms that are technically unconventional to call that way like halls, hallways, staircases, elevators, balconies, ...?
+I don't know for sure, but I think I should!
+Since a room can be used for a lot of things other than the primary intended purposes, this class will have a field/attribute "comment" or "note" for any additional comment to be made on them or their use, or their state.
+
+
+Academic dimension (5, 6 or 7 levels, depending on some choices I have to make)
+
+(University >)
+  AcademicUnit (type: faculty; school; college; and other types)
+> Departement
+> DegreeProgram (type: bachelor; master; doctorate; and other types)
+> Major, that's the primary label of a degree program, in French it's called "mention", like "Computer Science"
+> (Minor, that's the secondary label of a degree program or the specialization of a major, in French it can be called "parcours", like "Software Engineering")?
+> Course/Unit, I don't know which one to choose, both are good
+> Session (type: lecture; practical work; seminar; exam; lab; and other types)
+
+
+There will be links/associations between classes of the resource and academic dimensions (example: a Departement is located or uses a specific Building for its main activities)
+
+*about "faculty" building: I don't like that word because it doesn't convey enough the meaning that I want it to hold for this class which is to qualify a building that has mainly rooms for lectures, practical work sessions, exams, those kinds of thing, the rooms a university needs the most for teaching and attending students)
+
+-------
+
+Remarks:
+- "University" will not be included in the model, that is why it is between parentheseses "(...)", because the app is supposed to manage things for a specific university, so there's no need for a class to represent it in the model.
+This will be a tool/app used by 1 university functionally, not multiple. It could be used by multiple universities of course, but not in the same instance of the tool/app, it would be standalone/functionally individual instances of the app/tool.
+
+
+- Academic Units are divided into departements (well, not exactly divided but departements are associated with an academic unit that is one level higher in the model hierarchy), I want it like this, I think it's a good choice. When I say "divided" sometimes I don't really mean that the higher level model class is a collection of elements/objects of the lower level model class or that the lower level model classes inherit from the higher level model class, that's not what I mean, what I mean is that there is an association between those lower level model class objects and the higher level model class objects that is of the type "One To Many" (One = higher level, Many = lower level).
+
+
+- I don't know whether I should model the DegreeProgram class and all the things it is divided into (all the lower level class that are lower than it) as encompassed by the Departement class or owned by one, or whether I should "branch out" by modeling DegreeProgram as owned by or encompassed by AcademicUnit class while allowing a possible association/link between Departement and DegreeProgram (but not necessarily, because I think that some departements of universities don't have an associated degree program sometimes)
+
+
+- I don't know whether to include "Minor" or not and, if I include it, at what level do I place it or do I just make it an attribute of another class of the model. Because at the University of Montpellier, we have "Minors" in the sense that we have "parcours" (litterally: "ways") that divide the "mentions de diplome" (equivalent of majors)...
