@@ -12,6 +12,6 @@ public class Administrator extends User {
     }
 
     public Administrator(String nom, String prenom, String mail, String hashedPassword) {
-        super(Role.ADMINISTRATOR,nom, prenom, mail, hashedPassword);
+        super(Role.Administrator,nom, prenom, mail, hashedPassword);
     }
 }

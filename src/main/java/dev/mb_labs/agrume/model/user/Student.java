@@ -12,6 +12,6 @@ public class Student extends User {
     }
 
     public Student(String nom, String prenom, String mail, String hashedPassword) {
-        super(Role.STUDENT,nom, prenom, mail,hashedPassword);
+        super(Role.Student,nom, prenom, mail,hashedPassword);
     }
 }

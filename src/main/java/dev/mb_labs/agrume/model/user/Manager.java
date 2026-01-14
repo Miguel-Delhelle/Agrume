@@ -12,7 +12,7 @@ public class Manager extends User {
     }
 
     public Manager(String nom, String prenom, String mail, String hashedPassword) {
-        super(Role.MANAGER,nom, prenom, mail, hashedPassword);
+        super(Role.Manager,nom, prenom, mail, hashedPassword);
     }
 
 }

@@ -64,7 +64,7 @@ class UserControllerTest {
     @Test
     void postUtilisateur_ShouldReturnCreatedUser() throws Exception {
         RegisterUtilisateurRequest request = new RegisterUtilisateurRequest(
-                Role.STUDENT, "Doe", "John", "john@test.com", "password123"
+                Role.Student, "Doe", "John", "john@test.com", "password123"
         );
         Student created = new Student("Doe", "John", "john@test.com", "hash");
 

@@ -47,7 +47,7 @@ class UserServiceTest {
 
         // SUPPRIMÉ : when(utilisateursRepository.save(...))
 
-        User result = userService.createUser(Role.STUDENT, "Doe", "John", "john.doe@univ.fr", rawPwd);
+        User result = userService.createUser(Role.Student, "Doe", "John", "john.doe@univ.fr", rawPwd);
 
         assertNotNull(result);
         assertInstanceOf(Student.class, result);
@@ -60,7 +60,7 @@ class UserServiceTest {
     void createUser_ShouldReturnEnseignant_WhenRoleIsEnseignant() {
         when(passwordEncoder.encode(anyString())).thenReturn("hash");
 
-        User result = userService.createUser(Role.PROFESSOR, "Prof", "X", "prof@univ.fr", "pwd");
+        User result = userService.createUser(Role.Professor, "Prof", "X", "prof@univ.fr", "pwd");
 
         assertInstanceOf(Professor.class, result);
     }
@@ -69,7 +69,7 @@ class UserServiceTest {
     void createUser_ShouldReturnGestionnaire_WhenRoleIsGestionnaire() {
         when(passwordEncoder.encode(anyString())).thenReturn("hash");
 
-        User result = userService.createUser(Role.MANAGER, "Gest", "Y", "gest@univ.fr", "pwd");
+        User result = userService.createUser(Role.Manager, "Gest", "Y", "gest@univ.fr", "pwd");
 
         assertInstanceOf(Manager.class, result);
     }
@@ -78,7 +78,7 @@ class UserServiceTest {
     void createUser_ShouldReturnAdministrateur_WhenRoleIsAdministrateur() {
         when(passwordEncoder.encode(anyString())).thenReturn("hash");
 
-        User result = userService.createUser(Role.ADMINISTRATOR, "Admin", "Z", "admin@univ.fr", "pwd");
+        User result = userService.createUser(Role.Administrator, "Admin", "Z", "admin@univ.fr", "pwd");
 
         assertInstanceOf(Administrator.class, result);
     }
@@ -87,7 +87,7 @@ class UserServiceTest {
 
     @Test
     void postUtilisateur_ShouldCallCreateUserAndReturnUtilisateur() {
-        RegisterUtilisateurRequest request = new RegisterUtilisateurRequest(Role.STUDENT, "Nom", "Prenom", "email@test.com", "password");
+        RegisterUtilisateurRequest request = new RegisterUtilisateurRequest(Role.Student, "Nom", "Prenom", "email@test.com", "password");
         when(passwordEncoder.encode("password")).thenReturn("encoded");
         // Ici le save est toujours appelé
         when(utilisateursRepository.save(any(Student.class))).thenAnswer(i -> i.getArgument(0));
@@ -101,7 +101,7 @@ class UserServiceTest {
 
     @Test
     void postUtilisateur_ShouldThrowMailDejaUtiliseException_WhenDataIntegrityViolationOccurs() {
-        RegisterUtilisateurRequest request = new RegisterUtilisateurRequest(Role.STUDENT, "Nom", "Prenom", "exist@test.com", "password");
+        RegisterUtilisateurRequest request = new RegisterUtilisateurRequest(Role.Student, "Nom", "Prenom", "exist@test.com", "password");
         when(passwordEncoder.encode(anyString())).thenReturn("hash");
         doThrow(DataIntegrityViolationException.class).when(utilisateursRepository).save(any(User.class));
 

@@ -26,7 +26,7 @@ public class AgrumeApplication {
     public CommandLineRunner demo() {
         return args -> {
             utilisateursRepository.save(userService.createUser(
-                    Role.STUDENT,
+                    Role.Student,
                     "Delhelle",
                     "Miguel",
                     "miguel.delhelle@etu.umontpellier.fr",
