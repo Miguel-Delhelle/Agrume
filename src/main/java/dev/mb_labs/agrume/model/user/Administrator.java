@@ -4,14 +4,17 @@ import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
 @Entity
-@DiscriminatorValue("ADMINISTRATEUR")
 public class Administrator extends User {
 
-    private Administrator() {
-        super();
+    public Administrator() {
+        super(Role.Administrator);
     }
 
-    public Administrator(String nom, String prenom, String mail, String hashedPassword) {
-        super(Role.Administrator,nom, prenom, mail, hashedPassword);
+    public Administrator(String firstName, String lastName) {
+        super(firstName, lastName, Role.Administrator);
+    }
+
+    public Administrator(String firstName, String lastName, String email, String hashedPassword) {
+        super(firstName, lastName, Role.Administrator, email, hashedPassword);
     }
 }

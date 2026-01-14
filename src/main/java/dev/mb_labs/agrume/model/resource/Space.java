@@ -27,7 +27,7 @@ public abstract class Space {
     private String location;
 
     @ManyToOne
-    @JoinColumn(name = "building_id") //je crois
+    @JoinColumn(name = "building_id")
     private Building building;
 
     public Space() {

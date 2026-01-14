@@ -4,14 +4,17 @@ import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
 @Entity
-@DiscriminatorValue("ENSEIGNANT")
 public class Professor extends User {
 
-    private Professor() {
-        super();
+    public Professor() {
+        super(Role.Professor);
     }
 
-    public Professor(String nom, String prenom, String mail, String hashedPassword) {
-        super(Role.Professor,nom, prenom, mail, hashedPassword);
+    public Professor(String firstName, String lastName) {
+        super(firstName, lastName, Role.Professor);
+    }
+
+    public Professor(String firstName, String lastName, String email, String hashedPassword) {
+        super(firstName, lastName, Role.Professor, email, hashedPassword);
     }
 }

@@ -69,6 +69,8 @@ CREATE TABLE user_ (
     first_name VARCHAR(50) NOT NULL,
     last_name VARCHAR(255) NOT NULL,
     role VARCHAR(50) NOT NULL,
+    email VARCHAR(63) NOT NULL,
+    hashed_password VARCHAR(127) NOT NULL
 );
 
 -- =========================================================
