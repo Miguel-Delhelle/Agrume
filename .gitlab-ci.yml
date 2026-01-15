@@ -6,6 +6,7 @@ variables:
   # On dit à Maven d'utiliser un dossier .m2 local au projet pour ne pas polluer le /root/.m2 ou /home/.m2 global
   # et pour profiter du cache GitLab plus facilement.
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+  SPRING_PROFILES_ACTIVE: "test"
 
 cache:
   paths:
