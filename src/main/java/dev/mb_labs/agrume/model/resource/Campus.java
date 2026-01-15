@@ -85,7 +85,7 @@ public class Campus {
 
 
     public Set<Building> getBuildings() {
-        return new TreeSet<>(buildings);
+        return buildings;
     }
 
     public void addBuilding(Building building) {

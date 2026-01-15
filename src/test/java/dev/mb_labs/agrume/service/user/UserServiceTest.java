@@ -149,7 +149,7 @@ class UserServiceTest {
     void findByMail_ShouldReturnUtilisateur_WhenFound() {
         String mail = "test@test.com";
         Student u = new Student("N", "P", mail, "h");
-        when(utilisateursRepository.findByMail(mail)).thenReturn(Optional.of(u));
+        when(utilisateursRepository.findByEmail(mail)).thenReturn(Optional.of(u));
 
         User result = userService.findByMail(mail);
 
@@ -159,7 +159,7 @@ class UserServiceTest {
     @Test
     void findByMail_ShouldThrowException_WhenNotFound() {
         String mail = "unknown@test.com";
-        when(utilisateursRepository.findByMail(mail)).thenReturn(Optional.empty());
+        when(utilisateursRepository.findByEmail(mail)).thenReturn(Optional.empty());
 
         assertThrows(UserNotFoundException.class, () -> userService.findByMail(mail));
     }
@@ -173,8 +173,8 @@ class UserServiceTest {
         Student u2 = new Student("Martin", "Jean", "m.j@test.com", "p");
         Student u3 = new Student("Jean", "Jean", "j.j@test.com", "p");
 
-        when(utilisateursRepository.findByPrenomIgnoreCaseContaining(query)).thenReturn(new ArrayList<>(List.of(u2, u3)));
-        when(utilisateursRepository.findByNomIgnoreCaseContaining(query)).thenReturn(new ArrayList<>(List.of(u1, u3)));
+        when(utilisateursRepository.findByFirstNameContainingIgnoreCase(query)).thenReturn(new ArrayList<>(List.of(u2, u3)));
+        when(utilisateursRepository.findByLastNameContainingIgnoreCase(query)).thenReturn(new ArrayList<>(List.of(u1, u3)));
 
         List<User> result = userService.searchByNom(query);
 
