@@ -1,8 +1,8 @@
 package dev.mb_labs.agrume;
 
-import dev.mb_labs.agrume.model.user.Role;
-import dev.mb_labs.agrume.repository.user.UserRepository;
-import dev.mb_labs.agrume.service.user.UserServiceImpl;
+import dev.mb_labs.agrume.domain.model.user.Role;
+import dev.mb_labs.agrume.data.repository.user.UserRepository;
+import dev.mb_labs.agrume.domain.service.user.UserServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;

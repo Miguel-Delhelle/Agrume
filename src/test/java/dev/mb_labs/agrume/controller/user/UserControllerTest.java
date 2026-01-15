@@ -1,12 +1,13 @@
 package dev.mb_labs.agrume.controller.user;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dev.mb_labs.agrume.dto.user.request.RegisterUserRequest;
-import dev.mb_labs.agrume.dto.user.request.PutUserRequest;
-import dev.mb_labs.agrume.model.user.Student;
-import dev.mb_labs.agrume.model.user.Role;
-import dev.mb_labs.agrume.model.user.User;
-import dev.mb_labs.agrume.service.user.UserServiceImpl;
+import dev.mb_labs.agrume.data.api.controller.user.UserController;
+import dev.mb_labs.agrume.data.api.dto.user.request.RegisterUserRequest;
+import dev.mb_labs.agrume.data.api.dto.user.request.PutUserRequest;
+import dev.mb_labs.agrume.domain.model.user.Student;
+import dev.mb_labs.agrume.domain.model.user.Role;
+import dev.mb_labs.agrume.domain.model.user.User;
+import dev.mb_labs.agrume.domain.service.user.UserServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;

@@ -1,14 +1,15 @@
 package dev.mb_labs.agrume.service.user;
 
-import dev.mb_labs.agrume.dto.user.request.PatchUserRequest;
-import dev.mb_labs.agrume.dto.user.request.PutUserRequest;
-import dev.mb_labs.agrume.dto.user.request.RegisterUserRequest;
-import dev.mb_labs.agrume.exception.auth.EMailAlreadyUsedException;
-import dev.mb_labs.agrume.exception.user.UserDoesNotExistException;
-import dev.mb_labs.agrume.exception.user.UserNotFoundException;
-import dev.mb_labs.agrume.model.user.*;
+import dev.mb_labs.agrume.domain.model.user.*;
+import dev.mb_labs.agrume.domain.service.user.UserServiceImpl;
+import dev.mb_labs.agrume.data.api.dto.user.request.PatchUserRequest;
+import dev.mb_labs.agrume.data.api.dto.user.request.PutUserRequest;
+import dev.mb_labs.agrume.data.api.dto.user.request.RegisterUserRequest;
+import dev.mb_labs.agrume.common.exception.auth.EMailAlreadyUsedException;
+import dev.mb_labs.agrume.common.exception.user.UserDoesNotExistException;
+import dev.mb_labs.agrume.common.exception.user.UserNotFoundException;
 import fr.ico.gestico.Models.Utilisateurs.*;
-import dev.mb_labs.agrume.repository.user.UserRepository;
+import dev.mb_labs.agrume.data.repository.user.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
