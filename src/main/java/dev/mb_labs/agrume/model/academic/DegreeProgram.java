@@ -35,6 +35,11 @@ public class DegreeProgram {
     @OneToMany(mappedBy = "degreeProgram")
     private Set<Course> courses;
 
+    @ManyToMany(mappedBy = "degreePrograms")
+    private Set<Department> departments;
+
+
+
     public DegreeProgram() {}
 
 
@@ -102,5 +107,13 @@ public class DegreeProgram {
 
     public void setCourses(Set<Course> courses) {
         this.courses = courses;
+    }
+
+    public Set<Department> getDepartments() {
+        return departments;
+    }
+
+    public void setDepartments(Set<Department> departments) {
+        this.departments = departments;
     }
 }

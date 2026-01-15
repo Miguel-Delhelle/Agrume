@@ -42,6 +42,17 @@ public class Department {
     )
     private Set<Building> buildings;
 
+
+    @ManyToMany
+    @JoinTable(
+            name = "department_degree_program",
+            joinColumns = @JoinColumn(name = "department_id"),
+            inverseJoinColumns = @JoinColumn(name = "degree_program_id")
+    )
+    private Set<DegreeProgram> degreePrograms;
+
+
+
     public Department() {}
 
 
@@ -101,5 +112,13 @@ public class Department {
 
     public void setBuildings(Set<Building> buildings) {
         this.buildings = buildings;
+    }
+
+    public Set<DegreeProgram> getDegreePrograms() {
+        return degreePrograms;
+    }
+
+    public void setDegreePrograms(Set<DegreeProgram> degreePrograms) {
+        this.degreePrograms = degreePrograms;
     }
 }
