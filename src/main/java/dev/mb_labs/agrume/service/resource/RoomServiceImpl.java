@@ -1,4 +1,9 @@
 package dev.mb_labs.agrume.service.resource;
 
-public class RoomServiceImpl {
+import dev.mb_labs.agrume.service.example.MyService;
+import org.springframework.stereotype.Service;
+
+@Service
+public class RoomServiceImpl implements RoomService {
+
 }

@@ -9,27 +9,25 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class CampusServiceImpl {
+public class CampusServiceImpl implements CampusService {
 
     @Autowired
     CampusRepository cr;
 
+    @Override
     public List<Campus> getAll(){
         return cr.findAll();
     }
 
-    public Campus createCampus(String nomCampus, String nomVille){
-        return new Campus(nomCampus,nomVille);
-        // Mettre localisation dynamique
-    };
-
-
-
-    public Campus getBy(String name){
-        return cr.findById(name).orElseThrow(()->new CampusDoesNotExistException(name));
+    @Override
+    public Campus createCampus(String name, String city){
+        //...
+        return null;
     }
 
+    @Override
+    public Campus getById(int id){
+        return cr.findById(id).orElseThrow(()->new CampusDoesNotExistException(id));
+    }
 
-
-//    public Campus addCampus(){return new Campus()}
 }

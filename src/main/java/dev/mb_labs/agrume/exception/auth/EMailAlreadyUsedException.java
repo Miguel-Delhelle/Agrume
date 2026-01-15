@@ -2,10 +2,10 @@ package dev.mb_labs.agrume.exception.auth;
 
 public class EMailAlreadyUsedException extends RuntimeException {
 
-    String mail;
+    String email;
 
-    public EMailAlreadyUsedException(String mail){
-        super("L'adresse mail: "+mail+" est déjà utilisée");
-        this.mail = mail;
+    public EMailAlreadyUsedException(String email){
+        super("The E-mail address \"" + email + "\" is already used.");
+        this.email = email;
     }
 }

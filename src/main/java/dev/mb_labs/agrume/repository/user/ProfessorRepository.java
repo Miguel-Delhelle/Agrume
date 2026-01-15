@@ -10,7 +10,8 @@ import java.util.Optional;
 @Repository
 public interface ProfessorRepository extends JpaRepository<Professor, Integer> {
 
-    Optional<Professor> findByEmail(String email);
+    Optional<Professor> findByEMail(String email);
 
     List<Professor> findByCoursesTaught_Id(int courseId);
+
 }

@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/builds/campus")
+@RequestMapping("/campuses")
 public class CampusController {
+
 }

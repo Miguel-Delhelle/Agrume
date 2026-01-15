@@ -7,13 +7,13 @@ import java.util.List;
 public record BuildingDTO(String codeBatiment,
                           int anneeConstruction,
                           String nomCampus,
-                          List<RoomDTO> salleList) {
+                          List<SpaceDTO> salleList) {
     public static BuildingDTO from(Building building){
 
-        List<RoomDTO> dtoList = building
+        List<SpaceDTO> dtoList = building
                 .getSpaces()
                 .stream()
-                .map(RoomDTO::from)
+                .map(SpaceDTO::from)
                 .toList();
 
         return new BuildingDTO(

@@ -1,4 +1,9 @@
 package dev.mb_labs.agrume.service.academic;
 
-public class CourseServiceImpl {
+import dev.mb_labs.agrume.model.academic.Course;
+import org.springframework.stereotype.Service;
+
+@Service
+public class CourseServiceImpl implements CourseService {
+
 }

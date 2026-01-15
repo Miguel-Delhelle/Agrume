@@ -1,4 +1,9 @@
 package dev.mb_labs.agrume.service.academic;
 
-public class SessionServiceImpl {
+import dev.mb_labs.agrume.service.example.MyService;
+import org.springframework.stereotype.Service;
+
+@Service
+public class SessionServiceImpl implements SessionService {
+
 }

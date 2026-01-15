@@ -1,12 +1,12 @@
 package dev.mb_labs.agrume.controller.user;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dev.mb_labs.agrume.dto.user.to.RegisterUtilisateurRequest;
-import dev.mb_labs.agrume.dto.user.to.PutUtilisateurRequest;
+import dev.mb_labs.agrume.dto.user.to.RegisterUserRequest;
+import dev.mb_labs.agrume.dto.user.to.PutUserRequest;
 import dev.mb_labs.agrume.model.user.Student;
 import dev.mb_labs.agrume.model.user.Role;
 import dev.mb_labs.agrume.model.user.User;
-import dev.mb_labs.agrume.service.user.UserService;
+import dev.mb_labs.agrume.service.user.UserServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -23,7 +23,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(UtilisateursController.class)
+@WebMvcTest(UserController.class)
 @AutoConfigureMockMvc(addFilters = false)
 class UserControllerTest {
 
@@ -34,7 +34,7 @@ class UserControllerTest {
     private ObjectMapper objectMapper;
 
     @MockitoBean
-    private UserService userService;
+    private UserServiceImpl userServiceImpl;
 
     // Chemin de base défini dans le contrôleur
     private static final String BASE_URL = "/api/users";
@@ -42,7 +42,7 @@ class UserControllerTest {
     @Test
     void getAll_ShouldReturnList() throws Exception {
         User u1 = new Student("Nom", "Prenom", "a@a.com", "pass");
-        when(userService.findAll()).thenReturn(List.of(u1));
+        when(userServiceImpl.findAll()).thenReturn(List.of(u1));
 
         mockMvc.perform(get(BASE_URL))
                 .andExpect(status().isOk())
@@ -54,7 +54,7 @@ class UserControllerTest {
     void getById_ShouldReturnUser() throws Exception {
         Student u = new Student("Nom", "Prenom", "a@a.com", "pass");
         u.setId(1);
-        when(userService.findById(1)).thenReturn(u);
+        when(userServiceImpl.findById(1)).thenReturn(u);
 
         mockMvc.perform(get(BASE_URL + "/1"))
                 .andExpect(status().isOk())
@@ -63,12 +63,12 @@ class UserControllerTest {
 
     @Test
     void postUtilisateur_ShouldReturnCreatedUser() throws Exception {
-        RegisterUtilisateurRequest request = new RegisterUtilisateurRequest(
+        RegisterUserRequest request = new RegisterUserRequest(
                 Role.Student, "Doe", "John", "john@test.com", "password123"
         );
         Student created = new Student("Doe", "John", "john@test.com", "hash");
 
-        when(userService.postUtilisateur(any(RegisterUtilisateurRequest.class))).thenReturn(created);
+        when(userServiceImpl.postUtilisateur(any(RegisterUserRequest.class))).thenReturn(created);
 
         // Attention : Endpoint mappé sur /register dans le contrôleur
         mockMvc.perform(post(BASE_URL + "/register")
@@ -80,10 +80,10 @@ class UserControllerTest {
 
     @Test
     void putUtilisateur_ShouldUpdate() throws Exception {
-        PutUtilisateurRequest request = new PutUtilisateurRequest("New", "Name", "new@test.com", "pass");
+        PutUserRequest request = new PutUserRequest("New", "Name", "new@test.com", "pass");
         Student updated = new Student("New", "Name", "new@test.com", "hash");
 
-        when(userService.putUtilisateur(eq(1), any(PutUtilisateurRequest.class))).thenReturn(updated);
+        when(userServiceImpl.putUtilisateur(eq(1), any(PutUserRequest.class))).thenReturn(updated);
 
         mockMvc.perform(put(BASE_URL + "/1")
                         .contentType(MediaType.APPLICATION_JSON)

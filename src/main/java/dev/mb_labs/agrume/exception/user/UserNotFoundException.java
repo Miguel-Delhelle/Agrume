@@ -2,15 +2,14 @@ package dev.mb_labs.agrume.exception.user;
 
 public class UserNotFoundException extends RuntimeException {
 
-    String mail;
+    String email;
     Integer id;
-    String prenom;
-    String nom;
+    String firstName;
+    String lastName;
 
-    public UserNotFoundException(String mail){
-        super("L'utilisateur :"+mail+" est introuvable");
-        this.mail = mail;
-
+    public UserNotFoundException(String email){
+        super("User \"" + email + "\" wasn't found.");
+        this.email = email;
     }
 
 }
