@@ -36,7 +36,7 @@ public class Department {
 
     @ManyToMany
     @JoinTable(
-            name = "department_building", //fixed typo from "departement_building"
+            name = "department_building", //fixed typo response "departement_building"
             joinColumns = @JoinColumn(name = "department_id"),
             inverseJoinColumns = @JoinColumn(name = "building_id")
     )

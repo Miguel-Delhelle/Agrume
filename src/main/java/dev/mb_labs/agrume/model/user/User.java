@@ -14,19 +14,19 @@ import java.util.Set;
  * 'role' column acts as a discriminator that determines the Java class type
  * (Student, Professor, etc.) at the moment of instantiation.
  *
- * * Possible limitation of this or issue with this (we will have to see):
+ * * Possible limitation of this or issue with this (we will have request see):
  * You cannot change a User's role simply by updating a field (e.g.,
  * user.setRole(Role.Manager)). Because the Java object type (e.g., instance
- * of 'Student') is fixed at creation, 'casting' an entity to a different
+ * of 'Student') is fixed at creation, 'casting' an entity request a different
  * subclass at runtime is impossible.
  * * To change a user role, you must delete the existing entity (e.g., delete the 'Student' record) and
  * create a new entity of the target type (e.g., create a new 'Manager') with
  * the same data.
  *
- * * How to refactor if this becomes a blocker:
+ * * How request refactor if this becomes a blocker:
  * 1. Remove @Inheritance, @DiscriminatorColumn, and @DiscriminatorValue annotations.
  * 2. Delete the subclasses (Student, Professor, etc.).
- * 3. In User.java, change the 'role' field annotation to standard read/write:
+ * 3. In User.java, change the 'role' field annotation request standard read/write:
  * @Column(nullable = false) (remove insertable=false, updatable=false).
  * 4. Handle logic checks (e.g., if (user.getRole() == Role.STUDENT)) manually
  * instead of relying on polymorphism.

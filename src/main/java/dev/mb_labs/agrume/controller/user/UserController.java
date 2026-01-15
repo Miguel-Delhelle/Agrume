@@ -1,9 +1,9 @@
 package dev.mb_labs.agrume.controller.user;
 
-import dev.mb_labs.agrume.dto.user.to.RegisterUserRequest;
-import dev.mb_labs.agrume.dto.user.to.PatchUserRequest;
-import dev.mb_labs.agrume.dto.user.to.PutUserRequest;
-import dev.mb_labs.agrume.dto.user.from.UserDTO;
+import dev.mb_labs.agrume.dto.user.request.RegisterUserRequest;
+import dev.mb_labs.agrume.dto.user.request.PatchUserRequest;
+import dev.mb_labs.agrume.dto.user.request.PutUserRequest;
+import dev.mb_labs.agrume.dto.user.response.UserDTO;
 import dev.mb_labs.agrume.model.user.User;
 import dev.mb_labs.agrume.service.user.UserServiceImpl;
 import jakarta.validation.Valid;

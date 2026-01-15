@@ -1,4 +1,4 @@
-package dev.mb_labs.agrume.dto.user.from;
+package dev.mb_labs.agrume.dto.user.response;
 
 import dev.mb_labs.agrume.model.user.User;
 

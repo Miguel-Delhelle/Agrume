@@ -1,4 +1,4 @@
-package dev.mb_labs.agrume.dto.resource.to;
+package dev.mb_labs.agrume.dto.resource.request;
 
 import dev.mb_labs.agrume.model.resource.Campus;
 

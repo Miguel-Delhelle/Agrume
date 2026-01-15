@@ -1,4 +1,4 @@
-package dev.mb_labs.agrume.dto.user.to;
+package dev.mb_labs.agrume.dto.user.request;
 
 import dev.mb_labs.agrume.model.user.Role;
 import jakarta.validation.constraints.Email;

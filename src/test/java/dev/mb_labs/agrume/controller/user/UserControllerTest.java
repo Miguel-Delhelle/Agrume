@@ -1,8 +1,8 @@
 package dev.mb_labs.agrume.controller.user;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dev.mb_labs.agrume.dto.user.to.RegisterUserRequest;
-import dev.mb_labs.agrume.dto.user.to.PutUserRequest;
+import dev.mb_labs.agrume.dto.user.request.RegisterUserRequest;
+import dev.mb_labs.agrume.dto.user.request.PutUserRequest;
 import dev.mb_labs.agrume.model.user.Student;
 import dev.mb_labs.agrume.model.user.Role;
 import dev.mb_labs.agrume.model.user.User;
