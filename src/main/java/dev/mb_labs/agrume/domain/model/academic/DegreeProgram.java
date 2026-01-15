@@ -2,6 +2,8 @@ package dev.mb_labs.agrume.domain.model.academic;
 
 import jakarta.persistence.*;
 import dev.mb_labs.agrume.domain.model.user.User;
+
+import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -42,6 +44,9 @@ public class DegreeProgram {
 
     public DegreeProgram() {}
 
+    public DegreeProgram(String field) {
+        this.field = field;
+    }
 
     //getters and setters...
 
@@ -115,5 +120,36 @@ public class DegreeProgram {
 
     public void setDepartments(Set<Department> departments) {
         this.departments = departments;
+    }
+
+    public void addCourse(Course course){
+        this.courses.add(course);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        DegreeProgram that = (DegreeProgram) o;
+        return id == that.id && Objects.equals(field, that.field) && type == that.type && Objects.equals(major, that.major) && Objects.equals(specialization, that.specialization) && Objects.equals(academicUnit, that.academicUnit) && Objects.equals(director, that.director) && Objects.equals(courses, that.courses) && Objects.equals(departments, that.departments);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, field, type, major, specialization, academicUnit, director, courses, departments);
+    }
+
+    @Override
+    public String toString() {
+        return "DegreeProgram{" +
+                "id=" + id +
+                ", field='" + field + '\'' +
+                ", type=" + type +
+                ", major='" + major + '\'' +
+                ", specialization='" + specialization + '\'' +
+                ", academicUnit=" + academicUnit +
+                ", director=" + director +
+                ", courses=" + courses +
+                ", departments=" + departments +
+                '}';
     }
 }

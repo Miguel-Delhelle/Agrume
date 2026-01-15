@@ -15,11 +15,10 @@ public class LoggingConfig {
 
     private static final Logger logger = LoggerFactory.getLogger(LoggingConfig.class);
 
-    // RÈGLE : Cibler toutes les méthodes du package service et sous-packages
-    @Pointcut("execution(* fr.ico.gestico.service..*(..))")
+    // C'est ici que j'ai changé le package pour matcher ton projet
+    @Pointcut("execution(* dev.mb_labs.agrume.domain.service..*(..))")
     public void serviceMethods() {}
 
-    // ACTION : Avant l'exécution
     @Before("serviceMethods()")
     public void logBefore(JoinPoint joinPoint) {
         logger.info("Entrée : {} avec arguments : {}",
@@ -27,7 +26,6 @@ public class LoggingConfig {
                 Arrays.toString(joinPoint.getArgs()));
     }
 
-    // ACTION : Après retour succès
     @AfterReturning(pointcut = "serviceMethods()", returning = "result")
     public void logAfterReturning(JoinPoint joinPoint, Object result) {
         logger.info("Sortie : {} a retourné : {}",
@@ -35,15 +33,13 @@ public class LoggingConfig {
                 result);
     }
 
-    // ACTION : En cas d'exception
     @AfterThrowing(pointcut = "serviceMethods()", throwing = "error")
     public void logAfterThrowing(JoinPoint joinPoint, Throwable error) {
-        logger.error("exception dans : {} avec cause : {}",
+        logger.error("Exception dans : {} avec cause : {}",
                 joinPoint.getSignature().getName(),
                 error.getMessage());
     }
 
-    // ALTERNATIVE : Autour (mesure de temps d'exécution)
     @Around("serviceMethods()")
     public Object logAround(ProceedingJoinPoint joinPoint) throws Throwable {
         long start = System.currentTimeMillis();

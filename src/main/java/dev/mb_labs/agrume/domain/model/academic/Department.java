@@ -3,6 +3,8 @@ package dev.mb_labs.agrume.domain.model.academic;
 import dev.mb_labs.agrume.domain.model.space.Building;
 import jakarta.persistence.*;
 import dev.mb_labs.agrume.domain.model.user.User;
+
+import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -55,6 +57,15 @@ public class Department {
 
     public Department() {}
 
+    public Department(String name, Integer staffCount, AcademicUnit academicUnit, User head, Set<Course> courses, Set<Building> buildings, Set<DegreeProgram> degreePrograms) {
+        this.name = name;
+        this.staffCount = staffCount;
+        this.academicUnit = academicUnit;
+        this.head = head;
+        this.courses = courses;
+        this.buildings = buildings;
+        this.degreePrograms = degreePrograms;
+    }
 
     //getters and setters...
 
@@ -120,5 +131,17 @@ public class Department {
 
     public void setDegreePrograms(Set<DegreeProgram> degreePrograms) {
         this.degreePrograms = degreePrograms;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Department that = (Department) o;
+        return id == that.id && Objects.equals(name, that.name) && Objects.equals(staffCount, that.staffCount) && Objects.equals(academicUnit, that.academicUnit) && Objects.equals(head, that.head) && Objects.equals(courses, that.courses) && Objects.equals(buildings, that.buildings) && Objects.equals(degreePrograms, that.degreePrograms);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, staffCount, academicUnit, head, courses, buildings, degreePrograms);
     }
 }

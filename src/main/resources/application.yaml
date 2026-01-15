@@ -1,6 +1,6 @@
 spring:
   application:
-    name: gestico # ou agrume selon ton projet
+    name: Agrume # ou agrume selon ton projet
   profiles:
     active: dev
 

@@ -1,9 +1,9 @@
-package dev.mb_labs.agrume.domain.service.ParseData.IcsFilesHandler;
+package dev.mb_labs.agrume.domain.service.ParseData.IcsData;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class DescriptionData {
+public class DescriptionData implements Comparable<DescriptionData>{
 
     private List<String> parcours;
     private String nomUe;
@@ -41,7 +41,10 @@ public class DescriptionData {
     }
 
     public List<String> getNomEnseignant() {
-        return nomEnseignant;
+        return nomEnseignant
+                        .stream()
+                        .map(String::toUpperCase)
+                        .toList();
     }
 
     public void setNomEnseignant(List<String> nomEnseignant) {
@@ -62,6 +65,8 @@ public class DescriptionData {
             if (line.isEmpty()) continue;
             if (line.startsWith("#") || line.startsWith("(")) continue;
             if (line.equalsIgnoreCase("Transféré")) continue;
+            if (line.equalsIgnoreCase("Validé")) continue;
+            if (line.equalsIgnoreCase("À Validé")) continue;
             if (line.matches("^[ML][123].*")) {
                 parcours.add(line);
                 continue;
@@ -85,6 +90,11 @@ public class DescriptionData {
                 ", nomUe='" + nomUe + '\'' +
                 ", nomEnseignant=" + nomEnseignant +
                 '}';
+    }
+
+    @Override
+    public int compareTo(DescriptionData o) {
+        return 0;
     }
 }
 //Description='\n#VERIFIE#03/12/2025// ##TRANSFERE#3832258#14/12/2025#\n// M1 INFORMATIQUE - ICO\n// Technologies du web\n // POMPIDOR   PIERRE\n // Transféré\n // (Exported :13/01/2026 13:02)\n'

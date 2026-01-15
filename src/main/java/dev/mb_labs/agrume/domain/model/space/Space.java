@@ -2,6 +2,8 @@ package dev.mb_labs.agrume.domain.model.space;
 
 import jakarta.persistence.*;
 
+import java.util.Objects;
+
 @Entity
 @Table(name = "space")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
@@ -9,7 +11,7 @@ import jakarta.persistence.*;
         name = "category",
         discriminatorType = DiscriminatorType.STRING
 )
-public abstract class Space {
+public abstract class Space{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -95,14 +97,37 @@ public abstract class Space {
         this.location = location;
     }
 
-
-
-
     public Building getBuilding() {
         return building;
     }
 
     public void setBuilding(Building building) {
         this.building = building;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Space space = (Space) o;
+        return id == space.id && number == space.number && floor == space.floor && type == space.type && Objects.equals(capacity, space.capacity) && Objects.equals(note, space.note) && Objects.equals(location, space.location) && Objects.equals(building, space.building);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, number, floor, type, capacity, note, location, building);
+    }
+
+    @Override
+    public String toString() {
+        return "Space{" +
+                "id=" + id +
+                ", number=" + number +
+                ", floor=" + floor +
+                ", type=" + type +
+                ", capacity=" + capacity +
+                ", note='" + note + '\'' +
+                ", location='" + location + '\'' +
+                ", building=" + building +
+                '}';
     }
 }

@@ -4,6 +4,8 @@ import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
+import java.util.Objects;
+
 @Entity
 @DiscriminatorValue("ROOM") //matches the value in the 'category' column
 public class Room extends Space {
@@ -28,4 +30,17 @@ public class Room extends Space {
         super(number, floor, type, capacity, note, location, building);
         this.setWheelchairAccessible(wheelchairAccess);
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Room room = (Room) o;
+        return wheelchairAccess == room.wheelchairAccess;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(wheelchairAccess);
+    }
+
 }

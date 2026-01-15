@@ -1,4 +1,4 @@
-package dev.mb_labs.agrume.domain.service.ParseData.IcsFilesHandler;
+package dev.mb_labs.agrume.domain.service.ParseData.IcsData;
 
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;

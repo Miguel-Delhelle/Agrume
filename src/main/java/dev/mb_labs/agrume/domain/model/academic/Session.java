@@ -3,6 +3,7 @@ package dev.mb_labs.agrume.domain.model.academic;
 import dev.mb_labs.agrume.domain.model.space.Space;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -36,6 +37,13 @@ public class Session {
 
     public Session() {}
 
+    public Session(SessionType type, LocalDateTime startTime, LocalDateTime endTime, Course course, Set<Space> spaces) {
+        this.type = type;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.course = course;
+        this.spaces = spaces;
+    }
 
     //getters and setters
 
@@ -85,5 +93,29 @@ public class Session {
 
     public void setSpaces(Set<Space> spaces) {
         this.spaces = spaces;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Session session = (Session) o;
+        return id == session.id && type == session.type && Objects.equals(startTime, session.startTime) && Objects.equals(endTime, session.endTime) && Objects.equals(course, session.course) && Objects.equals(spaces, session.spaces);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, type, startTime, endTime, course, spaces);
+    }
+
+    @Override
+    public String toString() {
+        return "Session{" +
+                "id=" + id +
+                ", type=" + type +
+                ", startTime=" + startTime +
+                ", endTime=" + endTime +
+                ", course=" + course +
+                ", spaces=" + spaces +
+                '}';
     }
 }

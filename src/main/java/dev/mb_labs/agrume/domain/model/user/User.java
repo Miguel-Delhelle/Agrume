@@ -3,7 +3,9 @@ package dev.mb_labs.agrume.domain.model.user;
 
 import dev.mb_labs.agrume.domain.model.academic.Course;
 import jakarta.persistence.*;
+import org.hibernate.validator.constraints.UniqueElements;
 
+import java.util.Objects;
 import java.util.Set;
 
 
@@ -145,5 +147,17 @@ public class User {
 
     public void setHashedPassword(String hashedPassword) {
         this.hashedPassword = hashedPassword;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        User user = (User) o;
+        return id == user.id && Objects.equals(firstName, user.firstName) && Objects.equals(lastName, user.lastName) && role == user.role && Objects.equals(email, user.email) && Objects.equals(hashedPassword, user.hashedPassword) && Objects.equals(coursesTaught, user.coursesTaught);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(firstName, lastName, role, email);
     }
 }

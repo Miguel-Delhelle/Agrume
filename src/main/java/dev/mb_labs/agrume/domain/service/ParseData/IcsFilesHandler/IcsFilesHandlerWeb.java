@@ -1,22 +1,5 @@
 package dev.mb_labs.agrume.domain.service.ParseData.IcsFilesHandler;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.util.FileSystemUtils;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.nio.file.FileSystems;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
-
 /**
  * Implémentation de IJavaFilesHandler pour une source de type fichier ZIP.
  * Gère la création et le nettoyage automatique d'un répertoire temporaire.

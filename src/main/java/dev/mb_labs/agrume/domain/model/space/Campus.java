@@ -3,6 +3,7 @@ package dev.mb_labs.agrume.domain.model.space;
 import jakarta.persistence.*;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -89,5 +90,17 @@ public class Campus {
 
     public void addBuilding(Building building) {
         this.buildings.add(building);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Campus campus = (Campus) o;
+        return id == campus.id && Double.compare(latitude, campus.latitude) == 0 && Double.compare(longitude, campus.longitude) == 0 && Objects.equals(name, campus.name) && Objects.equals(city, campus.city) && Objects.equals(location, campus.location) && Objects.equals(buildings, campus.buildings);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, city, location, latitude, longitude, buildings);
     }
 }

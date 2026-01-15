@@ -2,6 +2,8 @@ package dev.mb_labs.agrume.domain.model.academic;
 
 import jakarta.persistence.*;
 import dev.mb_labs.agrume.domain.model.user.User;
+
+import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -34,6 +36,14 @@ public class AcademicUnit {
 
     public AcademicUnit() {}
 
+    public AcademicUnit(AcademicUnitType type, String name, String shortName, User head, Set<Department> departments, Set<DegreeProgram> degreePrograms) {
+        this.type = type;
+        this.name = name;
+        this.shortName = shortName;
+        this.head = head;
+        this.departments = departments;
+        this.degreePrograms = degreePrograms;
+    }
 
     //getters and setters...
 
@@ -92,4 +102,18 @@ public class AcademicUnit {
     public void setDegreePrograms(Set<DegreeProgram> degreePrograms) {
         this.degreePrograms = degreePrograms;
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        AcademicUnit that = (AcademicUnit) o;
+        return id == that.id && type == that.type && Objects.equals(name, that.name) && Objects.equals(shortName, that.shortName) && Objects.equals(head, that.head) && Objects.equals(departments, that.departments) && Objects.equals(degreePrograms, that.degreePrograms);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, type, name, shortName, head, departments, degreePrograms);
+    }
+
+
 }

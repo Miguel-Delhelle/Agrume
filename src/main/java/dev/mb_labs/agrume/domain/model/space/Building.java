@@ -4,11 +4,12 @@ import dev.mb_labs.agrume.domain.model.academic.Department;
 import jakarta.persistence.*;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 @Entity
 @Table(name = "building")
-public class Building {
+public class Building implements Comparable<Building>{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -110,4 +111,23 @@ public class Building {
     public void setDepartments(Set<Department> departments) {
         this.departments = departments;
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Building building = (Building) o;
+        return id == building.id && yearOfConstruction == building.yearOfConstruction && Objects.equals(name, building.name) && Objects.equals(code, building.code) && type == building.type && Objects.equals(campus, building.campus) && Objects.equals(spaces, building.spaces) && Objects.equals(departments, building.departments);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, code, type, yearOfConstruction, campus, spaces, departments);
+    }
+
+    @Override
+    public int compareTo(Building o) {
+        return 0;
+    }
+
+
 }

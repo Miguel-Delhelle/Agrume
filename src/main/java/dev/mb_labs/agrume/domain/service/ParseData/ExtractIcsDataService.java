@@ -1,8 +1,8 @@
 package dev.mb_labs.agrume.domain.service.ParseData;
 
 
-import dev.mb_labs.agrume.domain.service.ParseData.IcsFilesHandler.DescriptionData;
-import dev.mb_labs.agrume.domain.service.ParseData.IcsFilesHandler.IcsData;
+import dev.mb_labs.agrume.domain.service.ParseData.IcsData.DescriptionData;
+import dev.mb_labs.agrume.domain.service.ParseData.IcsData.IcsData;
 import dev.mb_labs.agrume.domain.service.ParseData.IcsFilesHandler.IcsFilesHandler;
 import org.springframework.stereotype.Service;
 
@@ -11,9 +11,9 @@ import java.nio.file.Files;
 import java.util.*;
 
 @Service
-public class ParsingDataService {
+public class ExtractIcsDataService {
 
-    public ParsingDataService() {
+    public ExtractIcsDataService() {
     }
 
     public ArrayList<String> extractIcs(IcsFilesHandler icsFilesHandler) throws IOException {

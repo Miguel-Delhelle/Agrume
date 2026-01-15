@@ -9,5 +9,6 @@ public enum SessionType {
     Workshop,
     Exam,
     Assessment,
-    Special
+    Special,
+
 }
