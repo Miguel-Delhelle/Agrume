@@ -131,7 +131,7 @@ public class User {
         this.coursesTaught = coursesTaught;
     }
 
-    public String getEmail() {
+    public String getEMail() {
         return email;
     }
 
