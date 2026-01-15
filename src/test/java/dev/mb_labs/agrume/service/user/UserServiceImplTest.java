@@ -150,7 +150,7 @@ class UserServiceImplTest {
     void findByEMail_ShouldReturnUtilisateur_WhenFound() {
         String mail = "test@test.com";
         Student u = new Student("N", "P", mail, "h");
-        when(utilisateursRepository.findByEMail(mail)).thenReturn(Optional.of(u));
+        when(utilisateursRepository.findByEmail(mail)).thenReturn(Optional.of(u));
 
         User result = userServiceImpl.findByEMail(mail);
 
@@ -160,7 +160,7 @@ class UserServiceImplTest {
     @Test
     void findByEMail_ShouldThrowException_WhenNotFound() {
         String mail = "unknown@test.com";
-        when(utilisateursRepository.findByEMail(mail)).thenReturn(Optional.empty());
+        when(utilisateursRepository.findByEmail(mail)).thenReturn(Optional.empty());
 
         assertThrows(UserNotFoundException.class, () -> userServiceImpl.findByEMail(mail));
     }

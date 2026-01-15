@@ -7,7 +7,6 @@ import dev.mb_labs.agrume.data.api.dto.user.request.RegisterUserRequest;
 import dev.mb_labs.agrume.common.exception.auth.EMailAlreadyUsedException;
 import dev.mb_labs.agrume.common.exception.user.UserDoesNotExistException;
 import dev.mb_labs.agrume.common.exception.user.UserNotFoundException;
-import dev.mb_labs.agrume.model.user.*;
 import dev.mb_labs.agrume.data.repository.user.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -65,7 +64,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User findByEMail(String email){
-        return utilisateursRepository.findByEMail(email).orElseThrow(()-> new UserNotFoundException(email));
+        return utilisateursRepository.findByEmail(email).orElseThrow(()-> new UserNotFoundException(email));
     }
 
     @Override
