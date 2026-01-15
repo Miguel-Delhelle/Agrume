@@ -8,9 +8,9 @@ public record UserDTO(Integer id, String prenom, String nom, String mail) {
         Integer id;
         String prenom, nom, mail;
         id = user.getId();
-        prenom = user.getPrenom();
-        nom = user.getNom();
-        mail = user.getMail();
+        prenom = user.getFirstName();
+        nom = user.getLastName();
+        mail = user.getEMail();
         return new UserDTO(id,prenom,nom,mail);
     }
 }
