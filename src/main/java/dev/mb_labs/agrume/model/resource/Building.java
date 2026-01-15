@@ -1,7 +1,9 @@
 package dev.mb_labs.agrume.model.resource;
 
+import dev.mb_labs.agrume.model.academic.Department;
 import jakarta.persistence.*;
 
+import java.util.HashSet;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -28,7 +30,12 @@ public class Building {
     private Campus campus;
 
     @OneToMany(mappedBy = "building", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<Space> spaces = new TreeSet<Space>();
+    private Set<Space> spaces = new HashSet<Space>();
+
+    @ManyToMany(mappedBy = "buildings")
+    private Set<Department> departments = new HashSet<>();
+
+
 
     private Building() {
     }
@@ -95,5 +102,13 @@ public class Building {
 
     public void addSpace(Space space) {
         this.spaces.add(space);
+    }
+
+    public Set<Department> getDepartments() {
+        return departments;
+    }
+
+    public void setDepartments(Set<Department> departments) {
+        this.departments = departments;
     }
 }

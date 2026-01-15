@@ -2,6 +2,7 @@ package dev.mb_labs.agrume.model.resource;
 
 import jakarta.persistence.*;
 
+import java.util.HashSet;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -20,7 +21,7 @@ public class Campus {
     private double longitude;
 
     @OneToMany(mappedBy = "campus", cascade = CascadeType.ALL)
-    private Set<Building> buildings = new TreeSet<Building>();
+    private Set<Building> buildings = new HashSet<Building>();
 
 
     private Campus() {
