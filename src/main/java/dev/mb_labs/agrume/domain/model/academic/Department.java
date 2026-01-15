@@ -1,6 +1,6 @@
 package dev.mb_labs.agrume.domain.model.academic;
 
-import dev.mb_labs.agrume.domain.model.resource.Building;
+import dev.mb_labs.agrume.domain.model.space.Building;
 import jakarta.persistence.*;
 import dev.mb_labs.agrume.domain.model.user.User;
 import java.util.Set;

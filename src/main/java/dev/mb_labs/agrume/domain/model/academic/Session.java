@@ -1,6 +1,6 @@
 package dev.mb_labs.agrume.domain.model.academic;
 
-import dev.mb_labs.agrume.domain.model.resource.Space;
+import dev.mb_labs.agrume.domain.model.space.Space;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.Set;

@@ -1,7 +1,7 @@
-package dev.mb_labs.agrume.domain.service.resource;
+package dev.mb_labs.agrume.domain.service.Space;
 
 import dev.mb_labs.agrume.common.exception.resource.CampusDoesNotExistException;
-import dev.mb_labs.agrume.domain.model.resource.Campus;
+import dev.mb_labs.agrume.domain.model.space.Campus;
 import dev.mb_labs.agrume.data.repository.resource.CampusRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

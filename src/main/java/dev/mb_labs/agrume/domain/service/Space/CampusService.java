@@ -1,6 +1,6 @@
-package dev.mb_labs.agrume.domain.service.resource;
+package dev.mb_labs.agrume.domain.service.Space;
 
-import dev.mb_labs.agrume.domain.model.resource.Campus;
+import dev.mb_labs.agrume.domain.model.space.Campus;
 
 import java.util.List;
 

@@ -1,10 +1,10 @@
-package dev.mb_labs.agrume.data.api.controller.resource;
+package dev.mb_labs.agrume.data.api.controller.space;
 
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/buildings")
-public class BuildingController {
+@RequestMapping("/spaces/rooms")
+public class RoomController {
 
 }

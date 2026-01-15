@@ -1,4 +1,4 @@
-package dev.mb_labs.agrume.domain.model.resource;
+package dev.mb_labs.agrume.domain.model.space;
 
 public enum SpaceType {
     LectureHall,
