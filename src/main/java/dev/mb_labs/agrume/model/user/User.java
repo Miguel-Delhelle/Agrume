@@ -6,8 +6,40 @@ import jakarta.persistence.*;
 
 import java.util.Set;
 
+
+/*
+ * NOTE: SINGLE TABLE INHERITANCE LIMITATION
+ *
+ * This entity uses the "Single Table" inheritance strategy. This means the
+ * 'role' column acts as a discriminator that determines the Java class type
+ * (Student, Professor, etc.) at the moment of instantiation.
+ *
+ * * Possible limitation of this or issue with this (we will have to see):
+ * You cannot change a User's role simply by updating a field (e.g.,
+ * user.setRole(Role.Manager)). Because the Java object type (e.g., instance
+ * of 'Student') is fixed at creation, 'casting' an entity to a different
+ * subclass at runtime is impossible.
+ * * To change a user role, you must delete the existing entity (e.g., delete the 'Student' record) and
+ * create a new entity of the target type (e.g., create a new 'Manager') with
+ * the same data.
+ *
+ * * How to refactor if this becomes a blocker:
+ * 1. Remove @Inheritance, @DiscriminatorColumn, and @DiscriminatorValue annotations.
+ * 2. Delete the subclasses (Student, Professor, etc.).
+ * 3. In User.java, change the 'role' field annotation to standard read/write:
+ * @Column(nullable = false) (remove insertable=false, updatable=false).
+ * 4. Handle logic checks (e.g., if (user.getRole() == Role.STUDENT)) manually
+ * instead of relying on polymorphism.
+ * -----------------------------------------------------------------------------
+ */
+
 @Entity
 @Table(name = "user_")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(
+        name = "role",
+        discriminatorType = DiscriminatorType.STRING
+)
 public class User {
 
     @Id
@@ -21,7 +53,7 @@ public class User {
     private String lastName;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(name = "role", nullable = false, insertable = false, updatable = false)
     private Role role;
 
     private String email;
@@ -84,15 +116,18 @@ public class User {
         return role;
     }
 
+    //only for Java state, it won't affect the DB directly (the class type does)
+    //ideally, setRole should be protected or removed if the class type dictates the role,
+    //but keeping it is fine for the constructor logic.
     public void setRole(Role role) {
         this.role = role;
     }
 
-    public Set<Course> getCoursesTaught() {
+    public Set<Course> getCourses() {
         return coursesTaught;
     }
 
-    public void setCoursesTaught(Set<Course> coursesTaught) {
+    public void setCourses(Set<Course> coursesTaught) {
         this.coursesTaught = coursesTaught;
     }
 
