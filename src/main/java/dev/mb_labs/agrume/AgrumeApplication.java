@@ -28,8 +28,8 @@ public class AgrumeApplication {
         SpringApplication.run(AgrumeApplication.class, args);
     }
 
-    @Bean
     @Profile("dev")
+    @Bean
     public CommandLineRunner demo() {
         return args -> {
 
