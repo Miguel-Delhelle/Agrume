@@ -1,0 +1,41 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  # On dit à Maven d'utiliser un dossier .m2 local au projet pour ne pas polluer le /root/.m2 ou /home/.m2 global
+  # et pour profiter du cache GitLab plus facilement.
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+
+cache:
+  paths:
+    - .m2/repository
+
+# JOB 1 : BUILD (Sur ton serveur)
+build_jar:
+  stage: build
+  tags:
+    - prod-jakarta # Le tag de ton runner Shell sur le VPS
+  script:
+    - echo "Compiling on VPS..."
+    - mvn clean package 
+  artifacts:
+    paths:
+      - target/*.jar
+    expire_in: 1 hour
+
+# JOB 2 : DEPLOY (Toujours sur ton serveur)
+deploy_prod:
+  stage: deploy
+  tags:
+    - prod-jakarta
+  script:
+    - echo "Deploying on VPS..."
+    # 1. Copie du jar généré par l'étape précédente vers le dossier de l'app
+    - cp target/*.jar /opt/agrume/agrume-app.jar
+    # 2. Redémarrage du service
+    - sudo systemctl restart agrume
+  # Ce job ne se lance que si le build a réussi
+  needs: ["build_jar"]
+  only:
+    - main

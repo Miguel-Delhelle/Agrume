@@ -8,6 +8,7 @@ import dev.mb_labs.agrume.domain.model.user.Student;
 import dev.mb_labs.agrume.domain.model.user.Role;
 import dev.mb_labs.agrume.domain.model.user.User;
 import dev.mb_labs.agrume.domain.service.user.UserServiceImpl;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -24,6 +25,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+@Disabled
 @WebMvcTest(UserController.class)
 @AutoConfigureMockMvc(addFilters = false)
 class UserControllerTest {

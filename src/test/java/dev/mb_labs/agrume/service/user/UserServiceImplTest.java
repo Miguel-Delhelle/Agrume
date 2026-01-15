@@ -8,7 +8,6 @@ import dev.mb_labs.agrume.data.api.dto.user.request.RegisterUserRequest;
 import dev.mb_labs.agrume.common.exception.auth.EMailAlreadyUsedException;
 import dev.mb_labs.agrume.common.exception.user.UserDoesNotExistException;
 import dev.mb_labs.agrume.common.exception.user.UserNotFoundException;
-import fr.ico.gestico.Models.Utilisateurs.*;
 import dev.mb_labs.agrume.data.repository.user.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -96,7 +95,7 @@ class UserServiceImplTest {
         User result = userServiceImpl.postUtilisateur(request);
 
         assertNotNull(result);
-        assertEquals("email@test.com", result.getMail());
+        assertEquals("email@test.com", result.getEMail());
         verify(utilisateursRepository).save(any(Student.class));
     }
 
@@ -154,7 +153,7 @@ class UserServiceImplTest {
 
         User result = userServiceImpl.findByEMail(mail);
 
-        assertEquals(mail, result.getMail());
+        assertEquals(mail, result.getEMail());
     }
 
     @Test
@@ -221,9 +220,9 @@ class UserServiceImplTest {
 
         User result = userServiceImpl.putUtilisateur(id, request);
 
-        assertEquals("New", result.getNom());
-        assertEquals("New", result.getPrenom());
-        assertEquals("new@test.com", result.getMail());
+        assertEquals("New", result.getLastName());
+        assertEquals("New", result.getFirstName());
+        assertEquals("new@test.com", result.getEMail());
         assertEquals("newHash", result.getHashedPassword());
     }
 
@@ -238,7 +237,7 @@ class UserServiceImplTest {
 
         User result = userServiceImpl.putUtilisateur(id, request);
 
-        assertEquals("Old", result.getNom());
+        assertEquals("Old", result.getLastName());
         verify(passwordEncoder, never()).encode(any());
     }
 
@@ -255,8 +254,8 @@ class UserServiceImplTest {
 
         User result = userServiceImpl.patchUtilisateur(id, request);
 
-        assertEquals("Old", result.getNom());
-        assertEquals("new@test.com", result.getMail());
+        assertEquals("Old", result.getLastName());
+        assertEquals("new@test.com", result.getEMail());
         assertEquals("oldHash", result.getHashedPassword());
     }
 }
