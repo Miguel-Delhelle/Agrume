@@ -34,11 +34,11 @@ public class AgrumeApplication {
         return args -> {
 
             ParsingDataService parsingDataService = new ParsingDataService();
-            IcsFilesHandler filesHandler = new IcsFilesHandlerSys("/home/miguel/tmp/testcal/calM1_M2_Ico.ics");
+            IcsFilesHandler filesHandler = new IcsFilesHandlerSys("./calM1_M2_Ico.ics");
             List<String> stringList = parsingDataService.extractIcs(filesHandler);
-            parsingDataService.findData(stringList)
-                    .stream()
-                    .forEach(System.out::println);;
+            parsingDataService.findData(stringList);
+                    //.stream()
+                    //.forEach(System.out::println);;
             //System.out.println(new DescriptionData("\\n#VERIFIE#06/11/2025##TRANSFERE#3755224#16/11/2025#\\nM2 INFORMATIQUE - ICO\\nAlgorithmique et complexité\\nGIROUDEAU   RODOLPHE\\nTransféré\\n(Exported :13/01/2026 13:02)\\n"));
 
             utilisateursRepository.save(userServiceImpl.createUser(

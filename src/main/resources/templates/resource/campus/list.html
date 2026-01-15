@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/base}"> <head>
+    <title>Campuses</title>
+</head>
+
+<body>
+
+<h1 layout:fragment="page-title">Campus Management</h1>
+
+<div layout:fragment="content">
+
+    <div class="mb-6 flex justify-end" sec:authorize="hasAnyRole('MANAGER', 'ADMINISTRATOR')">
+        <a href="/campuses/new"
+           class="bg-agrume-orange hover:bg-orange-600 text-white font-bold py-2 px-4 rounded shadow transition">
+            + Add New Campus
+        </a>
+    </div>
+
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+        <table class="min-w-full leading-normal">
+            <thead>
+            <tr class="bg-agrume-navy text-white uppercase text-sm leading-normal">
+                <th class="py-3 px-6 text-left">Name</th>
+                <th class="py-3 px-6 text-left">City</th>
+                <th class="py-3 px-6 text-center">Actions</th>
+            </tr>
+            </thead>
+            <tbody class="text-gray-600 text-sm">
+            <tr th:each="campus : ${campuses}" class="border-b border-gray-200 hover:bg-gray-50">
+                <td class="py-3 px-6 text-left font-medium" th:text="${campus.name}">Triolet</td>
+                <td class="py-3 px-6 text-left" th:text="${campus.city}">Montpellier</td>
+
+                <td class="py-3 px-6 text-center flex justify-center space-x-2">
+                    <a th:href="@{/campuses/{id}(id=${campus.id})}"
+                       class="text-agrume-navy hover:text-blue-800 font-semibold">View</a>
+
+                    <a sec:authorize="hasAnyRole('MANAGER', 'ADMINISTRATOR')"
+                       th:href="@{/campuses/{id}/edit(id=${campus.id})}"
+                       class="text-yellow-600 hover:text-yellow-800 font-semibold">Edit</a>
+
+                    <form sec:authorize="hasRole('ADMINISTRATOR')"
+                          th:action="@{/campuses/{id}/delete(id=${campus.id})}" method="post"
+                          onsubmit="return confirm('Are you sure?');">
+                        <button type="submit" class="text-red-500 hover:text-red-700 font-semibold">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div th:if="${#lists.isEmpty(campuses)}" class="p-8 text-center text-gray-500">
+            No campuses found.
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

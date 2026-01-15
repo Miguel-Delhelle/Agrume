@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title layout:title-pattern="$CONTENT_TITLE - Agrume">Agrume Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        agrume: {
+                            orange: '#F97316', // Main Orange
+                            navy: '#1E3A8A',   // Accent Navy Blue
+                            void: '#FFFFFF',   // White
+                            light: '#F3F4F6'   // Light Grey for backgrounds
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-agrume-light font-sans text-gray-800 flex h-screen overflow-hidden">
+
+<aside class="w-64 bg-agrume-navy text-white flex flex-col shadow-lg">
+    <div class="h-16 flex items-center justify-center bg-agrume-orange font-bold text-xl tracking-wider shadow-md">
+        AGRUME
+    </div>
+
+    <nav class="flex-1 px-4 py-6 space-y-2">
+        <a href="/" class="block px-4 py-2 rounded hover:bg-white/10 transition">Dashboard</a>
+
+        <div class="pt-4 pb-2 text-xs text-gray-400 uppercase font-semibold">Resources</div>
+        <a href="/campuses" class="block px-4 py-2 rounded hover:bg-white/10 transition">Campuses</a>
+        <a href="/buildings" class="block px-4 py-2 rounded hover:bg-white/10 transition">Buildings</a>
+
+        <div sec:authorize="hasRole('ADMINISTRATOR')" class="pt-4 pb-2 text-xs text-gray-400 uppercase font-semibold">Admin</div>
+        <a sec:authorize="hasRole('ADMINISTRATOR')" href="/users" class="block px-4 py-2 rounded hover:bg-white/10 transition">User Management</a>
+    </nav>
+
+    <div class="p-4 bg-black/20 text-sm text-center">
+        Logged in as: <span sec:authentication="name" class="font-bold text-agrume-orange">User</span>
+        <form th:action="@{/logout}" method="post" class="mt-2">
+            <button type="submit" class="text-xs text-gray-300 hover:text-white underline">Logout</button>
+        </form>
+    </div>
+</aside>
+
+<main class="flex-1 flex flex-col overflow-y-auto">
+    <header class="h-16 bg-white shadow-sm flex items-center px-8 justify-between">
+        <h1 class="text-2xl font-bold text-agrume-navy" layout:fragment="page-title">Dashboard</h1>
+    </header>
+
+    <div class="p-8">
+        <div layout:fragment="content">
+        </div>
+    </div>
+</main>
+
+</body>
+</html>
