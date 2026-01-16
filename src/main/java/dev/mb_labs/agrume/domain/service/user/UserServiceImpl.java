@@ -121,6 +121,8 @@ public class UserServiceImpl implements UserService {
     @Override
     public void register(User formUser, String roleName) {
         Role roleEnum;
+
+        System.out.println(formUser);
         try {
             roleEnum = Role.valueOf(roleName);
         } catch (IllegalArgumentException | NullPointerException e) {
@@ -136,6 +138,8 @@ public class UserServiceImpl implements UserService {
                 formUser.getEMail(),
                 formUser.getHashedPassword()
         );
+
+        System.out.println(correctInstance);
 
         userRepository.save(correctInstance);
     }

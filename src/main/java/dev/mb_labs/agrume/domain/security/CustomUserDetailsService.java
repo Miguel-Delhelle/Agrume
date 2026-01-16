@@ -18,14 +18,16 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-
+        // 1. Find user
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + email));
 
+        // 2. Convert to Spring Security User
         return org.springframework.security.core.userdetails.User.builder()
                 .username(user.getEMail())
                 .password(user.getHashedPassword())
-                .roles(user.getRole().name())
+                // FIX: Add .toUpperCase() here!
+                .roles(user.getRole().name().toUpperCase())
                 .build();
     }
 }
