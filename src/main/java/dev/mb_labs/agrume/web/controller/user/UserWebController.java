@@ -18,7 +18,6 @@ public class UserWebController {
 
     @GetMapping
     public String list(Model model) {
-        //assuming service has findAll()
         model.addAttribute("users", userService.findAll());
         return "admin/user/list";
     }

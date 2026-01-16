@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/base}">
+<head><title>Spaces in Building</title></head>
+<body>
+<h1 layout:fragment="page-title">
+    Spaces in <span th:text="${building.name}" class="text-agrume-orange"></span>
+</h1>
+<div layout:fragment="content">
+    <a th:href="@{/buildings}" class="mb-4 inline-block text-gray-500 hover:text-black">&larr; Back to Buildings</a>
+
+    <div class="bg-white rounded shadow overflow-hidden">
+        <table class="min-w-full leading-normal">
+            <thead>
+            <tr class="bg-gray-100 text-gray-600 uppercase border-b text-sm">
+                <th class="py-3 px-6 text-left">Number</th>
+                <th class="py-3 px-6 text-left">Floor</th>
+                <th class="py-3 px-6 text-left">Type</th>
+                <th class="py-3 px-6 text-left">Capacity</th>
+                <th class="py-3 px-6 text-left">Notes</th>
+            </tr>
+            </thead>
+            <tbody class="text-gray-700 text-sm">
+            <tr th:each="s : ${spaces}" class="border-b hover:bg-gray-50">
+                <td class="py-3 px-6 font-bold" th:text="${s.number}"></td>
+                <td class="py-3 px-6" th:text="${s.floor}"></td>
+                <td class="py-3 px-6" th:text="${s.typeSalle}"></td>
+                <td class="py-3 px-6" th:text="${s.capacity}"></td>
+                <td class="py-3 px-6 italic" th:text="${s.note}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <div th:if="${#lists.isEmpty(spaces)}" class="p-8 text-center text-gray-500">
+            No spaces found in this building.
+        </div>
+    </div>
+</div>
+</body>
+</html>

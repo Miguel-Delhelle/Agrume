@@ -3,23 +3,48 @@
 <head>
     <title>Sign In</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        function togglePassword() {
+            var x = document.getElementById("password");
+            var icon = document.getElementById("eye-icon");
+            if (x.type === "password") {
+                x.type = "text";
+                icon.classList.add("text-orange-600");
+            } else {
+                x.type = "password";
+                icon.classList.remove("text-orange-600");
+            }
+        }
+    </script>
 </head>
 <body class="bg-gray-100 flex items-center justify-center h-screen">
 <div class="bg-white p-8 rounded shadow-md w-96">
     <h2 class="text-2xl font-bold mb-6 text-center text-blue-900">Sign In</h2>
-    <div th:if="${param.error}" class="mb-4 text-red-500 text-sm text-center">Invalid credentials</div>
+    <div th:if="${param.error}" class="mb-4 text-red-500 text-sm text-center font-bold">Invalid credentials</div>
+
     <form th:action="@{/perform_login}" method="post">
         <div class="mb-4">
-            <label class="block text-sm font-bold mb-2">Username</label>
-            <input type="text" name="username" class="w-full border p-2 rounded" required>
+            <label class="block text-sm font-bold mb-2">Username / Email</label>
+            <input type="text" name="username" class="w-full border p-2 rounded focus:border-orange-500 outline-none" required>
         </div>
-        <div class="mb-6">
+
+        <div class="mb-6 relative">
             <label class="block text-sm font-bold mb-2">Password</label>
-            <input type="password" name="password" class="w-full border p-2 rounded" required>
+            <input type="password" id="password" name="password" class="w-full border p-2 rounded focus:border-orange-500 outline-none" required>
+            <button type="button" onclick="togglePassword()" class="absolute right-3 top-8 text-gray-500 hover:text-gray-700">
+                <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                </svg>
+            </button>
         </div>
-        <button type="submit" class="w-full bg-orange-500 text-white py-2 rounded hover:bg-orange-600">Login</button>
+
+        <button type="submit" class="w-full bg-orange-500 text-white py-2 rounded hover:bg-orange-600 font-bold transition">Login</button>
     </form>
-    <p class="mt-4 text-sm text-center"><a href="/home" class="text-gray-500">Back to Home</a></p>
+    <p class="mt-4 text-sm text-center">
+        <a href="/home" class="text-gray-500 hover:text-gray-800">Back to Home</a> |
+        <a href="/sign-up" class="text-blue-900 font-bold">Sign Up</a>
+    </p>
 </div>
 </body>
 </html>

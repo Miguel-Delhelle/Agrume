@@ -4,9 +4,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -31,8 +28,8 @@ public class SecurityConfig {
                         //static resources (Tailwind, CSS, JS) and H2 console
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/assets/**", "/h2-console/**").permitAll()
 
-                        //public pages (home, sign-in, sign-up)
-                        .requestMatchers("/", "/home", "/sign-in", "/sign-up").permitAll()
+                        //public pages (home, sign-in, sign-up, register action)
+                        .requestMatchers("/", "/home", "/sign-in", "/sign-up", "/register").permitAll()
 
                         //only ADMIN can access user management
                         .requestMatchers("/users/**").hasRole("ADMINISTRATOR")
@@ -66,25 +63,5 @@ public class SecurityConfig {
         return http.build();
     }
 
-    //temporary: hardcoded users to test UIs with roles
-    //will be removed once we link a User service to the database "user_" table later.
-    @Bean
-    public InMemoryUserDetailsManager userDetailsService() {
-        UserDetails admin = User.withUsername("admin")
-                .password(passwordEncoder().encode("admin123"))
-                .roles("ADMINISTRATOR")
-                .build();
-
-        UserDetails manager = User.withUsername("manager")
-                .password(passwordEncoder().encode("manager123"))
-                .roles("MANAGER")
-                .build();
-
-        UserDetails student = User.withUsername("student")
-                .password(passwordEncoder().encode("student123"))
-                .roles("STUDENT")
-                .build();
-
-        return new InMemoryUserDetailsManager(admin, manager, student);
-    }
+    //InMemoryUserDetailsManager bean removed to allow database authentication
 }

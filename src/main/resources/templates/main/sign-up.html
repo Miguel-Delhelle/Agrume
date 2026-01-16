@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Sign Up</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+<div class="bg-white p-8 rounded shadow-md w-96">
+    <h2 class="text-2xl font-bold mb-6 text-center text-orange-600">Create Account</h2>
+
+    <form th:action="@{/register}" th:object="${user}" method="post">
+        <div class="mb-4">
+            <label class="block text-sm font-bold mb-1">Email (Login ID)</label>
+            <input type="email" th:field="*{email}" class="w-full border p-2 rounded" required>
+        </div>
+
+        <div class="flex gap-2 mb-4">
+            <div>
+                <label class="block text-sm font-bold mb-1">First Name</label>
+                <input type="text" th:field="*{firstName}" class="w-full border p-2 rounded" required>
+            </div>
+            <div>
+                <label class="block text-sm font-bold mb-1">Last Name</label>
+                <input type="text" th:field="*{lastName}" class="w-full border p-2 rounded" required>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label class="block text-sm font-bold mb-1">Role</label>
+            <select name="role" class="w-full border p-2 rounded">
+                <option value="Student">Student</option>
+                <option value="Professor">Professor</option>
+                <option value="Manager">Manager</option>
+                <option value="Administrator">Administrator</option>
+            </select>
+        </div>
+
+        <div class="mb-4">
+            <label class="block text-sm font-bold mb-1">Password</label>
+            <input type="password" th:field="*{hashedPassword}" class="w-full border p-2 rounded" required>
+        </div>
+
+        <button type="submit" class="w-full bg-blue-900 text-white py-2 rounded hover:bg-blue-800 font-bold">Sign Up</button>
+    </form>
+    <p class="mt-4 text-sm text-center">
+        Already have an account? <a href="/sign-in" class="text-orange-600 font-bold">Sign In</a>
+    </p>
+</div>
+</body>
+</html>

@@ -119,15 +119,24 @@ public class UserServiceImpl implements UserService {
 
 
     @Override
-    public void register(User user, String roleName) {
-        user.setHashedPassword(passwordEncoder.encode(user.getHashedPassword()));
-
+    public void register(User formUser, String roleName) {
+        Role roleEnum;
         try {
-            user.setRole(Role.valueOf(roleName));
-        } catch (IllegalArgumentException e) {
-            user.setRole(Role.Student);
+            roleEnum = Role.valueOf(roleName);
+        } catch (IllegalArgumentException | NullPointerException e) {
+            roleEnum = Role.Student;
         }
 
-        userRepository.save(user);
+        //use existing factory to ensure correct Subclass (Student/Manager/etc) is instantiated
+        //note: formUser.getHashedPassword() contains the cleartext from the form binding
+        User correctInstance = this.createUser(
+                roleEnum,
+                formUser.getLastName(),
+                formUser.getFirstName(),
+                formUser.getEMail(),
+                formUser.getHashedPassword()
+        );
+
+        userRepository.save(correctInstance);
     }
 }

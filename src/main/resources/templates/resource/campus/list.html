@@ -7,8 +7,8 @@
 <body>
 <h1 layout:fragment="page-title">Campuses</h1>
 <div layout:fragment="content">
-    <div class="mb-6 flex justify-end" sec:authorize="hasAnyRole('MANAGER', 'ADMINISTRATOR')">
-        <a href="/campuses/new" class="bg-agrume-orange text-white font-bold py-2 px-4 rounded shadow hover:bg-orange-700">
+    <div class="mb-6 flex justify-end" sec:authorize="hasRole('ADMINISTRATOR')">
+        <a href="/campuses/new" class="bg-agrume-orange text-white font-bold py-2 px-4 rounded shadow hover:bg-orange-700 transition">
             + Add New Campus
         </a>
     </div>
@@ -16,26 +16,31 @@
         <table class="min-w-full leading-normal">
             <thead>
             <tr class="bg-agrume-navy text-white text-sm uppercase">
-                <th class="py-3 px-6 text-center">Actions</th>
+                <th class="py-3 px-6 text-center w-32">Actions</th>
                 <th class="py-3 px-6 text-left">Name</th>
                 <th class="py-3 px-6 text-left">City</th>
                 <th class="py-3 px-6 text-left">Location</th>
-                <th class="py-3 px-6 text-left">Lat / Lon</th>
+                <th class="py-3 px-6 text-left">Lat/Lon</th>
+                <th class="py-3 px-6 text-center">More</th>
             </tr>
             </thead>
             <tbody class="text-gray-600 text-sm">
-            <tr th:each="campus : ${campuses}" class="border-b border-gray-200 hover:bg-gray-50">
+            <tr th:each="c : ${campuses}" class="border-b border-gray-200 hover:bg-gray-50">
                 <td class="py-3 px-6 text-center flex justify-center space-x-2">
-                    <a sec:authorize="hasAnyRole('MANAGER', 'ADMINISTRATOR')" th:href="@{/campuses/{id}/edit(id=${campus.id})}" class="text-yellow-600 font-bold">Edit</a>
-                    <form sec:authorize="hasRole('ADMINISTRATOR')" th:action="@{/campuses/{id}/delete(id=${campus.id})}" method="post" onsubmit="return confirm('Delete?');">
-                        <button type="submit" class="text-red-500 font-bold">X</button>
-                    </form>
+                    <div sec:authorize="hasRole('ADMINISTRATOR')">
+                        <a th:href="@{/campuses/{id}/edit(id=${c.id})}" class="text-yellow-600 hover:text-yellow-800 font-bold mr-2">Edit</a>
+                        <form th:action="@{/campuses/{id}/delete(id=${c.id})}" method="post" class="inline" onsubmit="return confirm('Delete?');">
+                            <button type="submit" class="text-red-500 hover:text-red-700 font-bold">X</button>
+                        </form>
+                    </div>
+                    <span sec:authorize="!hasRole('ADMINISTRATOR')" class="text-gray-400 italic">Read Only</span>
                 </td>
-                <td class="py-3 px-6 text-left font-medium" th:text="${campus.name}"></td>
-                <td class="py-3 px-6 text-left" th:text="${campus.city}"></td>
-                <td class="py-3 px-6 text-left" th:text="${campus.location}"></td>
-                <td class="py-3 px-6 text-left">
-                    <span th:text="${campus.latitude}"></span> / <span th:text="${campus.longitude}"></span>
+                <td class="py-3 px-6 font-medium" th:text="${c.name}"></td>
+                <td class="py-3 px-6" th:text="${c.city}"></td>
+                <td class="py-3 px-6" th:text="${c.location}"></td>
+                <td class="py-3 px-6"><span th:text="${c.latitude}"></span> / <span th:text="${c.longitude}"></span></td>
+                <td class="py-3 px-6 text-center">
+                    <a href="#" class="text-blue-600 hover:underline text-xs block">Details</a>
                 </td>
             </tr>
             </tbody>
