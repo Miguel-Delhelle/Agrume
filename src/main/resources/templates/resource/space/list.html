@@ -25,7 +25,7 @@
                 <th class="py-2 px-6 text-left">Building</th>
                 <th class="py-2 px-6 text-left">Number</th>
                 <th class="py-2 px-6 text-left">Type</th>
-                <th class="py-2 px-6 text-left">Capacity</th>
+                <th class="py-2 px-6 text-left">Nom</th>
                 <th class="py-2 px-6 text-center">Wheelchair</th>
             </tr>
             </thead>
@@ -37,7 +37,7 @@
                 <td class="py-2 px-6" th:text="${r.building?.name}"></td>
                 <td class="py-2 px-6 font-bold" th:text="${r.number}"></td>
                 <td class="py-2 px-6" th:text="${r.typeSalle}"></td>
-                <td class="py-2 px-6" th:text="${r.capacity}"></td>
+                <td class="py-2 px-6" th:text="${r.note}"></td>
                 <td class="py-2 px-6 text-center">
                     <span th:if="${r.wheelchairAccessible}" class="text-green-500 font-bold">Yes</span>
                     <span th:unless="${r.wheelchairAccessible}" class="text-gray-400">No</span>

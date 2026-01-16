@@ -1,0 +1,1655 @@
+===== ./resource/TechnicalSpace.java =====
+package dev.mb_labs.agrume.domain.model.resource;
+
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+import java.util.Objects;
+
+@Entity
+@DiscriminatorValue("TECHNICAL")
+public class TechnicalSpace extends Space {
+
+    private boolean restricted;
+
+
+    public boolean isRestricted() {
+        return restricted;
+    }
+
+    public void setRestricted(boolean restricted) {
+        this.restricted = restricted;
+    }
+
+
+    public TechnicalSpace() {
+        super();
+    }
+
+    public TechnicalSpace(int number, int floor, SpaceType type, Integer capacity, String note, String location, Building building, boolean restricted) {
+        super(number, floor, type, capacity, note, location, building);
+        this.setRestricted(restricted);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        if (!super.equals(o)) return false;
+        TechnicalSpace that = (TechnicalSpace) o;
+        return restricted == that.restricted;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(super.hashCode(), restricted);
+    }
+}
+
+
+===== ./resource/SpaceType.java =====
+package dev.mb_labs.agrume.domain.model.resource;
+
+public enum SpaceType {
+    LectureHall,
+    Classroom,
+    SeminarRoom,
+    TutorialRoom,
+    Lab,
+    ComputerLab,
+    Studio,
+    Workshop,
+    Office,
+    MeetingRoom,
+    ConferenceRoom,
+    Auditorium,
+    ExhibitionSpace,
+    Theatre,
+    Cinema,
+    LibraryRoom,
+    StudyRoom,
+    Lounge,
+    Cafeteria,
+    Kitchen,
+    Shop,
+    LockerRoom,
+    Restroom,
+
+    Storage,
+    ServerRoom,
+    MaintenanceRoom,
+
+    Hall,
+    Staircase,
+    Elevator,
+    Balcony,
+
+    Other
+}
+
+
+
+===== ./resource/Room.java =====
+package dev.mb_labs.agrume.domain.model.resource;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+import java.util.Objects;
+
+@Entity
+@DiscriminatorValue("ROOM") //matches the value in the 'category' column
+public class Room extends Space {
+
+    @Column(name = "wheelchair_access")
+    private boolean wheelchairAccess;
+
+
+    public boolean isWheelchairAccessible() {
+        return wheelchairAccess;
+    }
+
+    public void setWheelchairAccessible(boolean wheelchairAccessible) {
+        this.wheelchairAccess = wheelchairAccessible;
+    }
+
+    public Room() {
+        super();
+    }
+
+    public Room(int number, int floor, SpaceType type, Integer capacity, String note, String location, Building building, boolean wheelchairAccess) {
+        super(number, floor, type, capacity, note, location, building);
+        this.setWheelchairAccessible(wheelchairAccess);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Room room = (Room) o;
+        return wheelchairAccess == room.wheelchairAccess;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(wheelchairAccess);
+    }
+
+}
+
+
+===== ./resource/Space.java =====
+package dev.mb_labs.agrume.domain.model.resource;
+
+import jakarta.persistence.*;
+
+import java.util.Objects;
+
+@Entity
+@Table(name = "space")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(
+        name = "category",
+        discriminatorType = DiscriminatorType.STRING
+)
+public abstract class Space{
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    private int number;
+    private int floor;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private SpaceType type;
+
+    private Integer capacity;
+    private String note;
+    private String location;
+
+    @ManyToOne
+    @JoinColumn(name = "building_id")
+    private Building building;
+
+    public Space() {
+    }
+
+    public Space(int number, int floor, SpaceType type, Integer capacity, String note, String location, Building building) {
+        this.number = number;
+        this.capacity = capacity;
+        this.type = type;
+        this.floor = floor;
+        this.building = building;
+        this.note = note;
+        this.location = location;
+    }
+
+
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public int getNumber() {
+        return number;
+    }
+
+    public void setNumber(int number) {
+        this.number = number;
+    }
+
+    public Integer getCapacity() {
+        return capacity;
+    }
+
+    public void setCapacity(Integer capacity) {
+        this.capacity = capacity;
+    }
+
+    public SpaceType getTypeSalle() {
+        return type;
+    }
+
+    public void setTypeSalle(SpaceType spaceType) {
+        this.type = spaceType;
+    }
+
+    public int getFloor() {
+        return floor;
+    }
+
+    public void setFloor(int floor) {
+        this.floor = floor;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public Building getBuilding() {
+        return building;
+    }
+
+    public void setBuilding(Building building) {
+        this.building = building;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Space space = (Space) o;
+        return id == space.id && number == space.number && floor == space.floor && type == space.type && Objects.equals(capacity, space.capacity) && Objects.equals(note, space.note) && Objects.equals(location, space.location) && Objects.equals(building, space.building);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, number, floor, type, capacity, note, location, building);
+    }
+
+    @Override
+    public String toString() {
+        return "Space{" +
+                "id=" + id +
+                ", number=" + number +
+                ", floor=" + floor +
+                ", type=" + type +
+                ", capacity=" + capacity +
+                ", note='" + note + '\'' +
+                ", location='" + location + '\'' +
+                ", building=" + building +
+                '}';
+    }
+}
+
+
+
+===== ./resource/Campus.java =====
+package dev.mb_labs.agrume.domain.model.resource;
+
+import jakarta.persistence.*;
+
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+
+@Entity
+@Table(name = "campus")
+public class Campus {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    private String name;
+    private String city;
+    private String location;
+    private double latitude;
+    private double longitude;
+
+    @OneToMany(mappedBy = "campus", cascade = CascadeType.ALL)
+    private Set<Building> buildings = new HashSet<Building>();
+
+
+    public Campus() {
+    }
+
+    public Campus(String name, String city, String location) {
+        this.name = name;
+        this.city = city;
+        this.location = location;
+    }
+
+    public Campus(String name, String city, String location, double latitude, double longitude, Set<Building> buildings) {
+        this.name = name;
+        this.city = city;
+        this.location = location;
+        this.latitude = latitude;
+        this.longitude = longitude;
+        this.buildings = buildings;
+    }
+
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(double latitude) {
+        this.latitude = latitude;
+    }
+
+    public double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(double longitude) {
+        this.longitude = longitude;
+    }
+
+
+
+    public Set<Building> getBuildings() {
+        return buildings;
+    }
+
+    public void addBuilding(Building building) {
+        this.buildings.add(building);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Campus campus = (Campus) o;
+        return id == campus.id && Double.compare(latitude, campus.latitude) == 0 && Double.compare(longitude, campus.longitude) == 0 && Objects.equals(name, campus.name) && Objects.equals(city, campus.city) && Objects.equals(location, campus.location) && Objects.equals(buildings, campus.buildings);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, city, location, latitude, longitude, buildings);
+    }
+}
+
+
+
+===== ./resource/BuildingType.java =====
+package dev.mb_labs.agrume.domain.model.resource;
+
+public enum BuildingType {
+    Academic,
+    Administrative,
+    Research,
+    Residential,
+    Sports,
+    Library,
+    StudentServices,
+    TechnicalServices,
+    Other
+}
+
+
+
+===== ./resource/Building.java =====
+package dev.mb_labs.agrume.domain.model.resource;
+
+import dev.mb_labs.agrume.domain.model.academic.Department;
+import jakarta.persistence.*;
+
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+
+@Entity
+@Table(name = "building")
+public class Building implements Comparable<Building>{
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    private String name;
+    private String code;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private BuildingType type;
+
+
+    private int yearOfConstruction;
+
+    @ManyToOne
+    @JoinColumn(name = "campus_id")
+    private Campus campus;
+
+    @OneToMany(mappedBy = "building", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<Space> spaces = new HashSet<Space>();
+
+    @ManyToMany(mappedBy = "buildings")
+    private Set<Department> departments = new HashSet<>();
+
+
+
+    public Building() {
+    }
+
+    public Building(String name, String code, BuildingType type, int yearOfConstruction, Campus campus, Set<Space> spaces) {
+        this.name = name;
+        this.code = code;
+        this.type = type;
+        this.yearOfConstruction = yearOfConstruction;
+        this.campus = campus;
+        this.spaces = spaces;
+    }
+
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
+
+    public int getYearOfConstruction() {
+        return yearOfConstruction;
+    }
+
+    public void setYearOfConstruction(int yearOfConstruction) {
+        this.yearOfConstruction = yearOfConstruction;
+    }
+
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public BuildingType getType() {
+        return type;
+    }
+
+    public void setType(BuildingType type) {
+        this.type = type;
+    }
+
+
+
+    public Campus getCampus() {
+        return campus;
+    }
+
+    public void setCampus(Campus campus) {
+        this.campus = campus;
+    }
+
+    public Set<Space> getSpaces() {
+        return spaces;
+    }
+
+    public void setSpaces(Set<Space> spaces) {
+        this.spaces = spaces;
+    }
+
+    public void addSpace(Space space) {
+        this.spaces.add(space);
+    }
+
+    public Set<Department> getDepartments() {
+        return departments;
+    }
+
+    public void setDepartments(Set<Department> departments) {
+        this.departments = departments;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Building building = (Building) o;
+        return id == building.id && yearOfConstruction == building.yearOfConstruction && Objects.equals(name, building.name) && Objects.equals(code, building.code) && type == building.type && Objects.equals(campus, building.campus) && Objects.equals(spaces, building.spaces) && Objects.equals(departments, building.departments);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, code, type, yearOfConstruction, campus, spaces, departments);
+    }
+
+    @Override
+    public int compareTo(Building o) {
+        return 0;
+    }
+
+
+}
+
+
+
+===== ./resource/CirculationSpace.java =====
+package dev.mb_labs.agrume.domain.model.resource;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+import java.util.Objects;
+
+@Entity
+@DiscriminatorValue("CIRCULATION")
+public class CirculationSpace extends Space {
+    @Column(name = "surface_area")
+    private double surfaceArea;
+
+
+    public double getSurfaceArea() {
+        return surfaceArea;
+    }
+
+    public void setSurfaceArea(double surfaceArea) {
+        this.surfaceArea = surfaceArea;
+    }
+
+
+    public CirculationSpace() {
+        super();
+    }
+
+    public CirculationSpace(int number, int floor, SpaceType type, Integer capacity, String note, String location, Building building, double surfaceArea) {
+        super(number, floor, type, capacity, note, location, building);
+        this.setSurfaceArea(surfaceArea);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        CirculationSpace that = (CirculationSpace) o;
+        return Double.compare(surfaceArea, that.surfaceArea) == 0;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(surfaceArea);
+    }
+}
+
+
+===== ./auth/Permission.java =====
+package dev.mb_labs.agrume.domain.model.auth;
+
+public class Permission {
+
+}
+
+
+
+===== ./user/Professor.java =====
+package dev.mb_labs.agrume.domain.model.user;
+
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+@Entity
+@DiscriminatorValue("Professor")
+public class Professor extends User {
+
+    public Professor() {
+        super(Role.Professor);
+    }
+
+    public Professor(String firstName, String lastName) {
+        super(firstName, lastName, Role.Professor);
+    }
+
+    public Professor(String firstName, String lastName, String email, String hashedPassword) {
+        super(firstName, lastName, Role.Professor, email, hashedPassword);
+    }
+}
+
+
+
+===== ./user/Role.java =====
+package dev.mb_labs.agrume.domain.model.user;
+
+public enum Role {
+    Student,
+    Professor,
+    Manager,
+    Administrator
+}
+
+
+
+===== ./user/Student.java =====
+package dev.mb_labs.agrume.domain.model.user;
+
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+@Entity
+@DiscriminatorValue("Student")
+public class Student extends User {
+
+    public Student() {
+        super(Role.Student);
+    }
+
+    public Student(String firstName, String lastName) {
+        super(firstName, lastName, Role.Student);
+    }
+
+    public Student(String firstName, String lastName, String email, String hashedPassword) {
+        super(firstName, lastName, Role.Student, email, hashedPassword);
+    }
+}
+
+
+
+===== ./user/Manager.java =====
+package dev.mb_labs.agrume.domain.model.user;
+
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+@Entity
+@DiscriminatorValue("Manager")
+public class Manager extends User {
+
+    public Manager() {
+        super(Role.Manager);
+    }
+
+    public Manager(String firstName, String lastName) {
+        super(firstName, lastName, Role.Manager);
+    }
+
+    public Manager(String firstName, String lastName, String email, String hashedPassword) {
+        super(firstName, lastName, Role.Manager, email, hashedPassword);
+    }
+
+}
+
+
+
+===== ./user/User.java =====
+package dev.mb_labs.agrume.domain.model.user;
+
+
+import dev.mb_labs.agrume.domain.model.academic.Course;
+import jakarta.persistence.*;
+import org.hibernate.validator.constraints.UniqueElements;
+
+import java.util.Objects;
+import java.util.Set;
+
+
+/*
+ * NOTE: SINGLE TABLE INHERITANCE LIMITATION
+ *
+ * This entity uses the "Single Table" inheritance strategy. This means the
+ * 'role' column acts as a discriminator that determines the Java class type
+ * (Student, Professor, etc.) at the moment of instantiation.
+ *
+ * * Possible limitation of this or issue with this (we will have request see):
+ * You cannot change a User's role simply by updating a field (e.g.,
+ * user.setRole(Role.Manager)). Because the Java object type (e.g., instance
+ * of 'Student') is fixed at creation, 'casting' an entity request a different
+ * subclass at runtime is impossible.
+ * * To change a user role, you must delete the existing entity (e.g., delete the 'Student' record) and
+ * create a new entity of the target type (e.g., create a new 'Manager') with
+ * the same data.
+ *
+ * * How request refactor if this becomes a blocker:
+ * 1. Remove @Inheritance, @DiscriminatorColumn, and @DiscriminatorValue annotations.
+ * 2. Delete the subclasses (Student, Professor, etc.).
+ * 3. In User.java, change the 'role' field annotation request standard read/write:
+ * @Column(nullable = false) (remove insertable=false, updatable=false).
+ * 4. Handle logic checks (e.g., if (user.getRole() == Role.STUDENT)) manually
+ * instead of relying on polymorphism.
+ * -----------------------------------------------------------------------------
+ */
+
+@Entity
+@Table(name = "user_")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(
+        name = "role",
+        discriminatorType = DiscriminatorType.STRING
+)
+public abstract class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    @Column(name = "first_name", nullable = false)
+    private String firstName;
+
+    @Column(name = "last_name", nullable = false)
+    private String lastName;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role", nullable = false, insertable = false, updatable = false)
+    private Role role;
+
+    private String email;
+
+    @Column(name = "hashed_password", nullable = false)
+    private String hashedPassword;
+
+
+    @OneToMany(mappedBy = "professor")
+    private Set<Course> coursesTaught;
+
+    public User() {}
+
+    public User(Role role) {
+        this.setRole(role);
+    }
+
+    public User(String firstName, String lastName, Role role) {
+        this.setFirstName(firstName);
+        this.setLastName(lastName);
+        this.setRole(role);
+    }
+
+    public User(String firstName, String lastName, Role role, String email, String hashedPassword) {
+        this.setFirstName(firstName);
+        this.setLastName(lastName);
+        this.setRole(role);
+        this.setEmail(email);
+        this.setHashedPassword(hashedPassword);
+    }
+
+
+    //getters and setters...
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public Role getRole() {
+        return role;
+    }
+
+    //only for Java state, it won't affect the DB directly (the class type does)
+    //ideally, setRole should be protected or removed if the class type dictates the role,
+    //but keeping it is fine for the constructor logic.
+    public void setRole(Role role) {
+        this.role = role;
+    }
+
+    public Set<Course> getCourses() {
+        return coursesTaught;
+    }
+
+    public void setCourses(Set<Course> coursesTaught) {
+        this.coursesTaught = coursesTaught;
+    }
+
+    public String getEMail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getHashedPassword() {
+        return hashedPassword;
+    }
+
+    public void setHashedPassword(String hashedPassword) {
+        this.hashedPassword = hashedPassword;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        User user = (User) o;
+        return id == user.id && Objects.equals(firstName, user.firstName) && Objects.equals(lastName, user.lastName) && role == user.role && Objects.equals(email, user.email) && Objects.equals(hashedPassword, user.hashedPassword) && Objects.equals(coursesTaught, user.coursesTaught);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(firstName, lastName, role, email);
+    }
+}
+
+
+===== ./user/Administrator.java =====
+package dev.mb_labs.agrume.domain.model.user;
+
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+@Entity
+@DiscriminatorValue("Administrator")
+public class Administrator extends User {
+
+    public Administrator() {
+        super(Role.Administrator);
+    }
+
+    public Administrator(String firstName, String lastName) {
+        super(firstName, lastName, Role.Administrator);
+    }
+
+    public Administrator(String firstName, String lastName, String email, String hashedPassword) {
+        super(firstName, lastName, Role.Administrator, email, hashedPassword);
+    }
+}
+
+
+
+===== ./academic/SessionType.java =====
+package dev.mb_labs.agrume.domain.model.academic;
+
+public enum SessionType {
+    Lecture,
+    Tutorial,
+    Seminar,
+    Lab,
+    Practical,
+    Workshop,
+    Exam,
+    Assessment,
+    Special,
+
+}
+
+
+
+===== ./academic/DegreeProgram.java =====
+package dev.mb_labs.agrume.domain.model.academic;
+
+import jakarta.persistence.*;
+import dev.mb_labs.agrume.domain.model.user.User;
+
+import java.util.Objects;
+import java.util.Set;
+
+@Entity
+@Table(name = "degree_program")
+public class DegreeProgram {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    @Column(nullable = false)
+    private String field;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private DegreeProgramType type;
+
+    @Column(nullable = false)
+    private String major;
+
+    private String specialization;
+
+    @ManyToOne
+    @JoinColumn(name = "academic_unit_id", nullable = false)
+    private AcademicUnit academicUnit;
+
+    @ManyToOne
+    @JoinColumn(name = "director_user_id")
+    private User director;
+
+    @OneToMany(mappedBy = "degreeProgram")
+    private Set<Course> courses;
+
+    @ManyToMany(mappedBy = "degreePrograms")
+    private Set<Department> departments;
+
+
+
+    public DegreeProgram() {}
+
+    public DegreeProgram(String field) {
+        this.field = field;
+    }
+
+    //getters and setters...
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getField() {
+        return field;
+    }
+
+    public void setField(String field) {
+        this.field = field;
+    }
+
+    public DegreeProgramType getType() {
+        return type;
+    }
+
+    public void setType(DegreeProgramType type) {
+        this.type = type;
+    }
+
+    public String getMajor() {
+        return major;
+    }
+
+    public void setMajor(String major) {
+        this.major = major;
+    }
+
+    public String getSpecialization() {
+        return specialization;
+    }
+
+    public void setSpecialization(String specialization) {
+        this.specialization = specialization;
+    }
+
+    public AcademicUnit getAcademicUnit() {
+        return academicUnit;
+    }
+
+    public void setAcademicUnit(AcademicUnit academicUnit) {
+        this.academicUnit = academicUnit;
+    }
+
+    public User getDirector() {
+        return director;
+    }
+
+    public void setDirector(User director) {
+        this.director = director;
+    }
+
+    public Set<Course> getCourses() {
+        return courses;
+    }
+
+    public void setCourses(Set<Course> courses) {
+        this.courses = courses;
+    }
+
+    public Set<Department> getDepartments() {
+        return departments;
+    }
+
+    public void setDepartments(Set<Department> departments) {
+        this.departments = departments;
+    }
+
+    public void addCourse(Course course){
+        this.courses.add(course);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        DegreeProgram that = (DegreeProgram) o;
+        return id == that.id && Objects.equals(field, that.field) && type == that.type && Objects.equals(major, that.major) && Objects.equals(specialization, that.specialization) && Objects.equals(academicUnit, that.academicUnit) && Objects.equals(director, that.director) && Objects.equals(courses, that.courses) && Objects.equals(departments, that.departments);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, field, type, major, specialization, academicUnit, director, courses, departments);
+    }
+
+    @Override
+    public String toString() {
+        return "DegreeProgram{" +
+                "id=" + id +
+                ", field='" + field + '\'' +
+                ", type=" + type +
+                ", major='" + major + '\'' +
+                ", specialization='" + specialization + '\'' +
+                ", academicUnit=" + academicUnit +
+                ", director=" + director +
+                ", courses=" + courses +
+                ", departments=" + departments +
+                '}';
+    }
+}
+
+
+===== ./academic/AcademicUnitType.java =====
+package dev.mb_labs.agrume.domain.model.academic;
+
+public enum AcademicUnitType {
+    Faculty,
+    School,
+    College,
+    Institute,
+    Other
+}
+
+
+
+===== ./academic/Course.java =====
+package dev.mb_labs.agrume.domain.model.academic;
+
+import jakarta.persistence.*;
+import dev.mb_labs.agrume.domain.model.user.User;
+
+import java.util.Objects;
+import java.util.Set;
+
+@Entity
+public class Course implements Comparable<Course>{
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false)
+    private String code;
+
+    @ManyToOne
+    @JoinColumn(name = "degree_program_id")
+    private DegreeProgram degreeProgram;
+
+    @ManyToOne
+    @JoinColumn(name = "professor_user_id")
+    private User professor;
+
+    @ManyToMany(mappedBy = "courses")
+    private Set<Department> departments;
+
+    @OneToMany(mappedBy = "course")
+    private Set<Session> sessions;
+
+    public Course() {}
+
+    public Course(String name, String code, DegreeProgram degreeProgram, User professor) {
+        this.name = name;
+        this.code = code;
+        this.degreeProgram = degreeProgram;
+        this.professor = professor;
+    }
+
+    public Course(String name, String code, DegreeProgram degreeProgram, User professor, Set<Department> departments, Set<Session> sessions) {
+        this.name = name;
+        this.code = code;
+        this.degreeProgram = degreeProgram;
+        this.professor = professor;
+        this.departments = departments;
+        this.sessions = sessions;
+    }
+
+    //getters and setters...
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
+
+    public DegreeProgram getDegreeProgram() {
+        return degreeProgram;
+    }
+
+    public void setDegreeProgram(DegreeProgram degreeProgram) {
+        this.degreeProgram = degreeProgram;
+    }
+
+    public User getProfessor() {
+        return professor;
+    }
+
+    public void setProfessor(User professor) {
+        this.professor = professor;
+    }
+
+    public Set<Department> getDepartments() {
+        return departments;
+    }
+
+    public void setDepartments(Set<Department> departments) {
+        this.departments = departments;
+    }
+
+    public Set<Session> getSessions() {
+        return sessions;
+    }
+
+    public void setSessions(Set<Session> sessions) {
+        this.sessions = sessions;
+    }
+
+    public void addSession(Session session){
+        this.sessions.add(session);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Course course = (Course) o;
+        return id == course.id && Objects.equals(name, course.name) && Objects.equals(code, course.code) && Objects.equals(degreeProgram, course.degreeProgram) && Objects.equals(professor, course.professor) && Objects.equals(departments, course.departments) && Objects.equals(sessions, course.sessions);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, code, degreeProgram, professor, departments, sessions);
+    }
+
+    @Override
+    public int compareTo(Course o) {
+        return 0;
+    }
+
+    @Override
+    public String toString() {
+        return "Course{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", code='" + code + '\'' +
+                ", degreeProgram=" + degreeProgram +
+                ", professor=" + professor +
+                ", departments=" + departments +
+                ", sessions=" + sessions +
+                '}';
+    }
+}
+
+
+===== ./academic/Session.java =====
+package dev.mb_labs.agrume.domain.model.academic;
+
+import dev.mb_labs.agrume.domain.model.resource.Space;
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import java.util.Objects;
+import java.util.Set;
+
+@Entity
+public class Session {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private SessionType type;
+
+    @Column(name = "start_time", nullable = false)
+    private LocalDateTime startTime;
+
+    @Column(name = "end_time", nullable = false)
+    private LocalDateTime endTime;
+
+    @ManyToOne
+    @JoinColumn(name = "course_id", nullable = false)
+    private Course course;
+
+    @ManyToMany
+    @JoinTable(
+            name = "session_space",
+            joinColumns = @JoinColumn(name = "session_id"),
+            inverseJoinColumns = @JoinColumn(name = "space_id")
+    )
+    private Set<Space> spaces;
+
+    public Session() {}
+
+    public Session(SessionType type, LocalDateTime startTime, LocalDateTime endTime, Course course, Set<Space> spaces) {
+        this.type = type;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.course = course;
+        this.spaces = spaces;
+    }
+
+    //getters and setters
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public SessionType getType() {
+        return type;
+    }
+
+    public void setType(SessionType type) {
+        this.type = type;
+    }
+
+    public LocalDateTime getStartTime() {
+        return startTime;
+    }
+
+    public void setStartTime(LocalDateTime startTime) {
+        this.startTime = startTime;
+    }
+
+    public LocalDateTime getEndTime() {
+        return endTime;
+    }
+
+    public void setEndTime(LocalDateTime endTime) {
+        this.endTime = endTime;
+    }
+
+    public Course getCourse() {
+        return course;
+    }
+
+    public void setCourse(Course course) {
+        this.course = course;
+    }
+
+    public Set<Space> getSpaces() {
+        return spaces;
+    }
+
+    public void setSpaces(Set<Space> spaces) {
+        this.spaces = spaces;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Session session = (Session) o;
+        return id == session.id && type == session.type && Objects.equals(startTime, session.startTime) && Objects.equals(endTime, session.endTime) && Objects.equals(course, session.course) && Objects.equals(spaces, session.spaces);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, type, startTime, endTime, course, spaces);
+    }
+
+    @Override
+    public String toString() {
+        return "Session{" +
+                "id=" + id +
+                ", type=" + type +
+                ", startTime=" + startTime +
+                ", endTime=" + endTime +
+                ", course=" + course +
+                ", spaces=" + spaces +
+                '}';
+    }
+}
+
+
+===== ./academic/DegreeProgramType.java =====
+package dev.mb_labs.agrume.domain.model.academic;
+
+public enum DegreeProgramType {
+    Bachelor,
+    Master,
+    Doctorate,
+    Other
+}
+
+
+
+===== ./academic/AcademicUnit.java =====
+package dev.mb_labs.agrume.domain.model.academic;
+
+import jakarta.persistence.*;
+import dev.mb_labs.agrume.domain.model.user.User;
+
+import java.util.Objects;
+import java.util.Set;
+
+@Entity
+@Table(name = "academic_unit")
+public class AcademicUnit {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private AcademicUnitType type;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(name = "short_name")
+    private String shortName;
+
+    @ManyToOne
+    @JoinColumn(name = "head_user_id")
+    private User head;
+
+    @OneToMany(mappedBy = "academicUnit")
+    private Set<Department> departments;
+
+    @OneToMany(mappedBy = "academicUnit")
+    private Set<DegreeProgram> degreePrograms;
+
+    public AcademicUnit() {}
+
+    public AcademicUnit(AcademicUnitType type, String name, String shortName, User head, Set<Department> departments, Set<DegreeProgram> degreePrograms) {
+        this.type = type;
+        this.name = name;
+        this.shortName = shortName;
+        this.head = head;
+        this.departments = departments;
+        this.degreePrograms = degreePrograms;
+    }
+
+    //getters and setters...
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public AcademicUnitType getType() {
+        return type;
+    }
+
+    public void setType(AcademicUnitType type) {
+        this.type = type;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getShortName() {
+        return shortName;
+    }
+
+    public void setShortName(String shortName) {
+        this.shortName = shortName;
+    }
+
+    public User getHead() {
+        return head;
+    }
+
+    public void setHead(User head) {
+        this.head = head;
+    }
+
+    public Set<Department> getDepartments() {
+        return departments;
+    }
+
+    public void setDepartments(Set<Department> departments) {
+        this.departments = departments;
+    }
+
+    public Set<DegreeProgram> getDegreePrograms() {
+        return degreePrograms;
+    }
+
+    public void setDegreePrograms(Set<DegreeProgram> degreePrograms) {
+        this.degreePrograms = degreePrograms;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        AcademicUnit that = (AcademicUnit) o;
+        return id == that.id && type == that.type && Objects.equals(name, that.name) && Objects.equals(shortName, that.shortName) && Objects.equals(head, that.head) && Objects.equals(departments, that.departments) && Objects.equals(degreePrograms, that.degreePrograms);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, type, name, shortName, head, departments, degreePrograms);
+    }
+
+
+}
+
+
+===== ./academic/Department.java =====
+package dev.mb_labs.agrume.domain.model.academic;
+
+import dev.mb_labs.agrume.domain.model.resource.Building;
+import jakarta.persistence.*;
+import dev.mb_labs.agrume.domain.model.user.User;
+
+import java.util.Objects;
+import java.util.Set;
+
+@Entity
+public class Department {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(name = "staff_count")
+    private Integer staffCount;
+
+    @ManyToOne
+    @JoinColumn(name = "academic_unit_id")
+    private AcademicUnit academicUnit;
+
+    @ManyToOne
+    @JoinColumn(name = "head_user_id")
+    private User head;
+
+    @ManyToMany
+    @JoinTable(
+            name = "department_course",
+            joinColumns = @JoinColumn(name = "department_id"),
+            inverseJoinColumns = @JoinColumn(name = "course_id")
+    )
+    private Set<Course> courses;
+
+    @ManyToMany
+    @JoinTable(
+            name = "department_building", //fixed typo response "departement_building"
+            joinColumns = @JoinColumn(name = "department_id"),
+            inverseJoinColumns = @JoinColumn(name = "building_id")
+    )
+    private Set<Building> buildings;
+
+
+    @ManyToMany
+    @JoinTable(
+            name = "department_degree_program",
+            joinColumns = @JoinColumn(name = "department_id"),
+            inverseJoinColumns = @JoinColumn(name = "degree_program_id")
+    )
+    private Set<DegreeProgram> degreePrograms;
+
+
+
+    public Department() {}
+
+    public Department(String name, Integer staffCount, AcademicUnit academicUnit, User head, Set<Course> courses, Set<Building> buildings, Set<DegreeProgram> degreePrograms) {
+        this.name = name;
+        this.staffCount = staffCount;
+        this.academicUnit = academicUnit;
+        this.head = head;
+        this.courses = courses;
+        this.buildings = buildings;
+        this.degreePrograms = degreePrograms;
+    }
+
+    //getters and setters...
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public Integer getStaffCount() {
+        return staffCount;
+    }
+
+    public void setStaffCount(Integer staffCount) {
+        this.staffCount = staffCount;
+    }
+
+    public AcademicUnit getAcademicUnit() {
+        return academicUnit;
+    }
+
+    public void setAcademicUnit(AcademicUnit academicUnit) {
+        this.academicUnit = academicUnit;
+    }
+
+    public User getHead() {
+        return head;
+    }
+
+    public void setHead(User head) {
+        this.head = head;
+    }
+
+    public Set<Course> getCourses() {
+        return courses;
+    }
+
+    public void setCourses(Set<Course> courses) {
+        this.courses = courses;
+    }
+
+    public Set<Building> getBuildings() {
+        return buildings;
+    }
+
+    public void setBuildings(Set<Building> buildings) {
+        this.buildings = buildings;
+    }
+
+    public Set<DegreeProgram> getDegreePrograms() {
+        return degreePrograms;
+    }
+
+    public void setDegreePrograms(Set<DegreeProgram> degreePrograms) {
+        this.degreePrograms = degreePrograms;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Department that = (Department) o;
+        return id == that.id && Objects.equals(name, that.name) && Objects.equals(staffCount, that.staffCount) && Objects.equals(academicUnit, that.academicUnit) && Objects.equals(head, that.head) && Objects.equals(courses, that.courses) && Objects.equals(buildings, that.buildings) && Objects.equals(degreePrograms, that.degreePrograms);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, staffCount, academicUnit, head, courses, buildings, degreePrograms);
+    }
+}
+
+
+===== ./geo/Location.java =====
+package dev.mb_labs.agrume.domain.model.geo;
+
+public class Location {
+    private double latitude;
+    private double longitude;
+}
+
+
+

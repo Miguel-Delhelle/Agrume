@@ -47,4 +47,5 @@ public class CampusWebController {
         campusService.deleteById(id);
         return "redirect:/campuses";
     }
+
 }

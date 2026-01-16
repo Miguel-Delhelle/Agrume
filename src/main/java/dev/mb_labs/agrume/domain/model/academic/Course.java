@@ -13,7 +13,7 @@ public class Course implements Comparable<Course>{
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
-    @Column(nullable = false)
+    @Column//(nullable = false)
     private String name;
 
     @Column(nullable = false)
