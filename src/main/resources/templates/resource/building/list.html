@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/base}">
+<head><title>Buildings</title></head>
+<body>
+<h1 layout:fragment="page-title">Buildings</h1>
+<div layout:fragment="content">
+    <a href="/buildings/new" class="bg-agrume-orange text-white px-4 py-2 rounded font-bold mb-4 inline-block">+ New Building</a>
+    <div class="bg-white rounded shadow p-4">
+        <table class="w-full text-left">
+            <thead><tr class="text-agrume-navy border-b"><th>Name</th><th>Code</th><th>Campus</th><th>Actions</th></tr></thead>
+            <tbody>
+            <tr th:each="b : ${buildings}" class="border-b">
+                <td th:text="${b.name}"></td>
+                <td th:text="${b.code}"></td>
+                <td th:text="${b.campus?.name}"></td>
+                <td class="py-2">
+                    <a th:href="@{/buildings/{id}(id=${b.id})}" class="text-blue-600 mr-2">Details</a>
+                    <a th:href="@{/buildings/{id}/spaces(id=${b.id})}" class="text-green-600">Spaces</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

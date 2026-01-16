@@ -31,15 +31,19 @@ public class SecurityConfig {
                         //static resources (Tailwind, CSS, JS) and H2 console
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/assets/**", "/h2-console/**").permitAll()
 
-                        //public pages (login, index)
-                        .requestMatchers("/", "/login", "/index.html").permitAll()
+                        //public pages (home, sign-in, sign-up)
+                        .requestMatchers("/", "/home", "/sign-in", "/sign-up").permitAll()
 
-                        //only ADMIN and MANAGER can create/edit/delete
-                        .requestMatchers("/campuses/new", "/campuses/save", "/campuses/*/delete", "/campuses/*/edit")
+                        //only ADMIN can access user management
+                        .requestMatchers("/users/**").hasRole("ADMINISTRATOR")
+
+                        //only ADMIN and MANAGER can create/edit/delete resources
+                        //this generic pattern covers campuses, buildings, and spaces
+                        .requestMatchers("/**/new", "/**/save", "/**/delete", "/**/edit")
                         .hasAnyRole("ADMINISTRATOR", "MANAGER")
 
-                        //everyone (including students) can view the list
-                        .requestMatchers("/campuses", "/campuses/**")
+                        //everyone (including students) can view the dashboard and resource lists
+                        .requestMatchers("/dashboard", "/campuses/**", "/buildings/**", "/spaces/**")
                         .hasAnyRole("ADMINISTRATOR", "MANAGER", "PROFESSOR", "STUDENT")
 
                         .anyRequest().authenticated()
@@ -47,11 +51,14 @@ public class SecurityConfig {
 
                 //enable login form
                 .formLogin(form -> form
-                        // .loginPage("/login") //uses default Spring login page for now
-                        .defaultSuccessUrl("/campuses", true)
+                        .loginPage("/sign-in") //custom login page
+                        .loginProcessingUrl("/perform_login") //endpoint provided by spring security
+                        .defaultSuccessUrl("/dashboard", true)
+                        .failureUrl("/sign-in?error=true")
                         .permitAll()
                 )
                 .logout(logout -> logout
+                        .logoutUrl("/logout")
                         .logoutSuccessUrl("/")
                         .permitAll()
                 );

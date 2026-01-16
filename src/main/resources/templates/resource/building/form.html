@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/base}">
+<head><title>Building Form</title></head>
+<body>
+<h1 layout:fragment="page-title">Edit Building</h1>
+<div layout:fragment="content" class="max-w-xl bg-white p-8 rounded shadow">
+    <form th:action="@{/buildings/save}" th:object="${building}" method="post">
+        <input type="hidden" th:field="*{id}"/>
+
+        <div class="mb-4">
+            <label class="block font-bold mb-1">Name</label>
+            <input type="text" th:field="*{name}" class="w-full border p-2 rounded" required/>
+        </div>
+        <div class="mb-4">
+            <label class="block font-bold mb-1">Code</label>
+            <input type="text" th:field="*{code}" class="w-full border p-2 rounded" required/>
+        </div>
+        <div class="mb-4">
+            <label class="block font-bold mb-1">Type</label>
+            <select th:field="*{type}" class="w-full border p-2 rounded">
+                <option value="Academic">Academic</option>
+                <option value="Library">Library</option>
+                <option value="Administrative">Administrative</option>
+            </select>
+        </div>
+        <div class="mb-4">
+            <label class="block font-bold mb-1">Campus</label>
+            <select th:field="*{campus}" class="w-full border p-2 rounded">
+                <option th:each="c : ${campuses}" th:value="${c.id}" th:text="${c.name}"></option>
+            </select>
+        </div>
+
+        <button type="submit" class="bg-agrume-orange text-white px-4 py-2 rounded">Save</button>
+    </form>
+</div>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/base}">
+<head><title>Spaces</title></head>
+<body>
+<h1 layout:fragment="page-title">Spaces Overview</h1>
+<div layout:fragment="content" class="space-y-8">
+
+    <a href="/spaces/new" class="bg-agrume-orange text-white px-4 py-2 rounded font-bold">+ New Space</a>
+
+    <div class="bg-white rounded shadow p-6">
+        <h2 class="text-xl font-bold text-agrume-navy mb-4 border-b pb-2">Rooms</h2>
+        <ul class="list-disc pl-5">
+            <li th:each="r : ${rooms}">
+                <span th:text="${r.number}"></span> - <span th:text="${r.building?.name}"></span> (Cap: <span th:text="${r.capacity}"></span>)
+            </li>
+        </ul>
+    </div>
+
+    <div class="bg-white rounded shadow p-6">
+        <h2 class="text-xl font-bold text-gray-700 mb-4 border-b pb-2">Technical Spaces</h2>
+        <ul class="list-disc pl-5">
+            <li th:each="t : ${techSpaces}" th:text="${t.number} + ' (' + ${t.building?.name} + ')'"></li>
+        </ul>
+    </div>
+
+    <div class="bg-white rounded shadow p-6">
+        <h2 class="text-xl font-bold text-gray-700 mb-4 border-b pb-2">Circulation</h2>
+        <ul class="list-disc pl-5">
+            <li th:each="c : ${circSpaces}" th:text="${c.number} + ' (' + ${c.building?.name} + ')'"></li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>
