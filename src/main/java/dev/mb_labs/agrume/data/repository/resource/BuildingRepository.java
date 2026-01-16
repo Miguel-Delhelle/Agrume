@@ -1,7 +1,7 @@
 package dev.mb_labs.agrume.data.repository.resource;
 
-import dev.mb_labs.agrume.domain.model.space.Building;
-import dev.mb_labs.agrume.domain.model.space.BuildingType;
+import dev.mb_labs.agrume.domain.model.resource.Building;
+import dev.mb_labs.agrume.domain.model.resource.BuildingType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

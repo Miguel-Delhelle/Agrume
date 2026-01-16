@@ -1,6 +1,6 @@
 package dev.mb_labs.agrume.data.api.dto.resource.request;
 
-import dev.mb_labs.agrume.domain.model.space.Space;
+import dev.mb_labs.agrume.domain.model.resource.Space;
 
 public record SpaceDTO(int id,
                        int numeroSalle,

@@ -1,4 +1,4 @@
-package dev.mb_labs.agrume.domain.model.space;
+package dev.mb_labs.agrume.domain.model.resource;
 
 import jakarta.persistence.*;
 

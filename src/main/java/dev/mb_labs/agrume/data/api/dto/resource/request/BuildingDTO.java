@@ -1,6 +1,6 @@
 package dev.mb_labs.agrume.data.api.dto.resource.request;
 
-import dev.mb_labs.agrume.domain.model.space.Building;
+import dev.mb_labs.agrume.domain.model.resource.Building;
 
 import java.util.List;
 
