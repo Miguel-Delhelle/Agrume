@@ -119,7 +119,7 @@ public class UserServiceImpl implements UserService {
 
 
     @Override
-    public void register(User formUser, String roleName) {
+    public boolean register(User formUser, String roleName) {
         Role roleEnum;
 
         System.out.println(formUser);
@@ -142,5 +142,6 @@ public class UserServiceImpl implements UserService {
         System.out.println(correctInstance);
 
         userRepository.save(correctInstance);
+        return true;
     }
 }

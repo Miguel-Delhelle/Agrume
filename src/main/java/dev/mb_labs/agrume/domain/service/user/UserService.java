@@ -12,6 +12,6 @@ public interface UserService {
     User findById(int id);
     User findByEMail(String email);
     List<User> searchByLastName(String lastName);
-    void register(User user, String roleName);
+    boolean register(User user, String roleName);
 
 }
