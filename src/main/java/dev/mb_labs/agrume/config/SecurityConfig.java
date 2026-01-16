@@ -23,34 +23,31 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                // 1. PRESERVE EXISTING CONFIG (Crucial for H2 & Dev)
-                .csrf(csrf -> csrf.disable()) // Keep disabled for now as per your setup
-                .headers(headers -> headers.frameOptions(frame -> frame.disable())) // Autorise H2 console
+                .csrf(csrf -> csrf.disable())
+                .headers(headers -> headers.frameOptions(frame -> frame.disable())) //authorize H2 console
 
-                // 2. DEFINE ACCESS RULES
+                //access rules
                 .authorizeHttpRequests(auth -> auth
-                        // Static resources (Tailwind, CSS, JS) & H2 Console
+                        //static resources (Tailwind, CSS, JS) and H2 console
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/assets/**", "/h2-console/**").permitAll()
 
-                        // Public pages (Login, Index)
+                        //public pages (login, index)
                         .requestMatchers("/", "/login", "/index.html").permitAll()
 
-                        // --- NEW ROLE LOGIC ---
-                        // Only ADMIN and MANAGER can Create/Edit/Delete
+                        //only ADMIN and MANAGER can create/edit/delete
                         .requestMatchers("/campuses/new", "/campuses/save", "/campuses/*/delete", "/campuses/*/edit")
                         .hasAnyRole("ADMINISTRATOR", "MANAGER")
 
-                        // Everyone (including Students) can View the list
+                        //everyone (including students) can view the list
                         .requestMatchers("/campuses", "/campuses/**")
                         .hasAnyRole("ADMINISTRATOR", "MANAGER", "PROFESSOR", "STUDENT")
 
-                        // Lock down everything else
                         .anyRequest().authenticated()
                 )
 
-                // 3. ENABLE LOGIN FORM
+                //enable login form
                 .formLogin(form -> form
-                        // .loginPage("/login") // Commented out: uses default Spring login page for now
+                        // .loginPage("/login") //uses default Spring login page for now
                         .defaultSuccessUrl("/campuses", true)
                         .permitAll()
                 )
@@ -62,8 +59,8 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // TEMPORARY: Hardcoded users to test your UI roles immediately
-    // Remove this bean once we link 'UserDetailsService' to your database 'user_' table later.
+    //temporary: hardcoded users to test UIs with roles
+    //will be removed once we link a User service to the database "user_" table later.
     @Bean
     public InMemoryUserDetailsManager userDetailsService() {
         UserDetails admin = User.withUsername("admin")

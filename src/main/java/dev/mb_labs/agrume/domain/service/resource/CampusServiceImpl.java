@@ -13,12 +13,10 @@ public class CampusServiceImpl implements CampusService {
 
     private final CampusRepository cr;
 
-    // Correction: Used Constructor Injection instead of @Autowired on field
+    //constructor Injection instead of @Autowired on field
     public CampusServiceImpl(CampusRepository cr) {
         this.cr = cr;
     }
-
-    // --- Existing Methods Implementation ---
 
     @Override
     public List<Campus> getAll() {
@@ -27,8 +25,6 @@ public class CampusServiceImpl implements CampusService {
 
     @Override
     public Campus createCampus(String name, String city) {
-        // Implementation logic added:
-        // Assuming 'location' is empty string for now, as your Campus constructor requires it.
         return cr.save(new Campus(name, city, ""));
     }
 
@@ -36,8 +32,6 @@ public class CampusServiceImpl implements CampusService {
     public Campus getById(int id) {
         return cr.findById(id).orElseThrow(() -> new CampusDoesNotExistException(id));
     }
-
-    // --- New Methods Implementation ---
 
     @Override
     public Optional<Campus> findById(int id) {
