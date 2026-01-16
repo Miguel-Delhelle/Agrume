@@ -17,8 +17,11 @@ public class DatabaseSeeder {
     @Autowired
     private UserServiceImpl userService;
 
+    @Autowired
+    private UserRepository repo;
+
     @Bean
-    CommandLineRunner initDatabase(UserRepository repo, PasswordEncoder encoder) {
+    CommandLineRunner initDatabase() {
         return args -> {
             if (repo.count() == 0) {
                 User admin = userService.createUser(Role.Administrator,"Super", "Admin", "admin@agrume.dev", "ooquoo1phaR0pango5vi");
@@ -27,7 +30,7 @@ public class DatabaseSeeder {
                 User manager = userService.createUser( Role.Manager,"John", "Manager", "manager@agrume.dev", "ooquoo1phaR0pango5vi");
                 repo.save(manager);
 
-                System.out.println("Default users created: admin@agrume.dev / admin123");
+                //System.out.println("Default users created: admin@agrume.dev / admin123");
             }
         };
     }
