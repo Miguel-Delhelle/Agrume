@@ -21,11 +21,11 @@ public class DatabaseSeeder {
     CommandLineRunner initDatabase(UserRepository repo, PasswordEncoder encoder) {
         return args -> {
             if (repo.count() == 0) {
-                User admin = userService.createUser(Role.Administrator,"Super", "Admin", "admin@agrume.dev", "admin123");
-                userService.register(admin, "ADMINISTRATOR");
+                User admin = userService.createUser(Role.Administrator,"Super", "Admin", "admin@agrume.dev", "ooquoo1phaR0pango5vi");
+                repo.save(admin);
 
-                User manager = userService.createUser( Role.Manager,"John", "Manager", "manager@agrume.dev", "admin123");
-                userService.register(manager, "MANAGER");
+                User manager = userService.createUser( Role.Manager,"John", "Manager", "manager@agrume.dev", "ooquoo1phaR0pango5vi");
+                repo.save(manager);
 
                 System.out.println("Default users created: admin@agrume.dev / admin123");
             }
