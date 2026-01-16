@@ -1,11 +1,42 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       layout:decorate="~{layout/base}">
 <head><title>Dashboard</title></head>
 <body>
 <h1 layout:fragment="page-title">Dashboard</h1>
 <div layout:fragment="content">
+
+    <div th:if="${success}" class="mb-6 bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded shadow-sm" role="alert">
+        <p class="font-bold">Succès</p>
+        <p th:text="${success}"></p>
+    </div>
+    <div th:if="${error}" class="mb-6 bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded shadow-sm" role="alert">
+        <p class="font-bold">Erreur</p>
+        <p th:text="${error}"></p>
+    </div>
+
+    <div sec:authorize="hasRole('ADMINISTRATOR')" class="bg-white p-6 rounded shadow mb-8 border-l-4 border-purple-600">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h3 class="text-xl font-bold text-gray-800">Administration</h3>
+                <p class="text-gray-500 text-sm">Importer un fichier ICS pour mettre à jour les cours et utilisateurs.</p>
+            </div>
+        </div>
+
+        <form th:action="@{/admin/import/ics}" method="post" enctype="multipart/form-data" class="flex flex-col sm:flex-row items-end gap-4">
+            <div class="w-full">
+                <label class="block text-gray-700 text-sm font-bold mb-2" for="file_input">Fichier ICS</label>
+                <input class="block w-full text-sm text-gray-900 border border-gray-300 rounded cursor-pointer bg-gray-50 focus:outline-none file:mr-4 file:py-2 file:px-4 file:rounded-l file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100"
+                       id="file_input" type="file" name="file" accept=".ics" required>
+            </div>
+            <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-6 rounded shadow transition whitespace-nowrap">
+                Lancer l'import
+            </button>
+        </form>
+    </div>
+
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <a href="/campuses" class="bg-white p-6 rounded shadow hover:shadow-lg transition border-l-4 border-agrume-orange">
             <h3 class="text-xl font-bold">Campuses</h3>

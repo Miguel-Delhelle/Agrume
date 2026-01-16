@@ -1,0 +1,792 @@
+===== ./resource/campus/form.html =====
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+
+<head>
+    <title th:text="${campus.id == 0} ? 'New Campus' : 'Edit Campus'">Campus Form</title>
+</head>
+
+<body>
+
+<h1 layout:fragment="page-title"
+    th:text="${campus.id == 0} ? 'Create New Campus' : 'Edit Campus: ' + ${campus.name}">
+    Campus Form
+</h1>
+
+<div layout:fragment="content" class="max-w-2xl mx-auto">
+    <form th:action="@{/campuses/save}" th:object="${campus}" method="post" class="bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4">
+
+        <input type="hidden" th:field="*{id}" />
+
+        <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="name">Campus Name</label>
+            <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-agrume-orange"
+                   id="name" type="text" th:field="*{name}" placeholder="e.g. Triolet" required>
+        </div>
+
+        <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="city">City</label>
+            <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-agrume-orange"
+                   id="city" type="text" th:field="*{city}" placeholder="e.g. Montpellier" required>
+        </div>
+
+        <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="location">Address / Location</label>
+            <textarea class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-agrume-orange"
+                      id="location" th:field="*{location}" rows="2"></textarea>
+        </div>
+
+        <div class="flex flex-wrap -mx-3 mb-6">
+            <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
+                <label class="block text-gray-700 text-sm font-bold mb-2" for="latitude">Latitude</label>
+                <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                       id="latitude" type="number" step="any" th:field="*{latitude}">
+            </div>
+            <div class="w-full md:w-1/2 px-3">
+                <label class="block text-gray-700 text-sm font-bold mb-2" for="longitude">Longitude</label>
+                <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                       id="longitude" type="number" step="any" th:field="*{longitude}">
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between">
+            <button class="bg-agrume-orange hover:bg-orange-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline transition"
+                    type="submit">
+                Save Campus
+            </button>
+            <a th:href="@{/campuses}" class="inline-block align-baseline font-bold text-sm text-gray-500 hover:text-gray-800">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>
+
+
+===== ./resource/campus/list.html =====
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/base}">
+<head><title>Campuses</title></head>
+<body>
+<h1 layout:fragment="page-title">Campuses</h1>
+<div layout:fragment="content">
+    <div class="mb-6 flex justify-end" sec:authorize="hasRole('ADMINISTRATOR')">
+        <a href="/campuses/new" class="bg-agrume-orange text-white font-bold py-2 px-4 rounded shadow hover:bg-orange-700 transition">
+            + Add New Campus
+        </a>
+    </div>
+    <div class="bg-white rounded shadow overflow-hidden">
+        <table class="min-w-full leading-normal">
+            <thead>
+            <tr class="bg-agrume-navy text-white text-sm uppercase">
+                <th class="py-3 px-6 text-center w-32">Actions</th>
+                <th class="py-3 px-6 text-left">Name</th>
+                <th class="py-3 px-6 text-left">City</th>
+                <th class="py-3 px-6 text-left">Location</th>
+                <th class="py-3 px-6 text-left">Lat/Lon</th>
+                <th class="py-3 px-6 text-center">More</th>
+            </tr>
+            </thead>
+            <tbody class="text-gray-600 text-sm">
+            <tr th:each="c : ${campuses}" class="border-b border-gray-200 hover:bg-gray-50">
+                <td class="py-3 px-6 text-center flex justify-center space-x-2">
+                    <div sec:authorize="hasRole('ADMINISTRATOR')">
+                        <a th:href="@{/campuses/{id}/edit(id=${c.id})}" class="text-yellow-600 hover:text-yellow-800 font-bold mr-2">Edit</a>
+                        <form th:action="@{/campuses/{id}/delete(id=${c.id})}" method="post" class="inline" onsubmit="return confirm('Delete?');">
+                            <button type="submit" class="text-red-500 hover:text-red-700 font-bold">X</button>
+                        </form>
+                    </div>
+                    <span sec:authorize="!hasRole('ADMINISTRATOR')" class="text-gray-400 italic">Read Only</span>
+                </td>
+                <td class="py-3 px-6 font-medium" th:text="${c.name}"></td>
+                <td class="py-3 px-6" th:text="${c.city}"></td>
+                <td class="py-3 px-6" th:text="${c.location}"></td>
+                <td class="py-3 px-6"><span th:text="${c.latitude}"></span> / <span th:text="${c.longitude}"></span></td>
+                <td class="py-3 px-6 text-center">
+                    <a href="#" class="text-blue-600 hover:underline text-xs block">Details</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
+
+
+===== ./resource/building/form.html =====
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/base}">
+<head><title>Building Form</title></head>
+<body>
+<h1 layout:fragment="page-title">Create/Edit Building</h1>
+<div layout:fragment="content" class="max-w-xl mx-auto bg-white p-8 rounded shadow">
+    <form th:action="@{/buildings/save}" th:object="${building}" method="post">
+        <input type="hidden" th:field="*{id}"/>
+
+        <div class="mb-4">
+            <label class="block font-bold mb-1">Name</label>
+            <input type="text" th:field="*{name}" class="w-full border p-2 rounded" required/>
+        </div>
+        <div class="mb-4 flex gap-4">
+            <div class="w-1/2">
+                <label class="block font-bold mb-1">Code</label>
+                <input type="text" th:field="*{code}" class="w-full border p-2 rounded" required/>
+            </div>
+            <div class="w-1/2">
+                <label class="block font-bold mb-1">Year of Construction</label>
+                <input type="number" th:field="*{yearOfConstruction}" class="w-full border p-2 rounded"/>
+            </div>
+        </div>
+        <div class="mb-4">
+            <label class="block font-bold mb-1">Type</label>
+            <select th:field="*{type}" class="w-full border p-2 rounded">
+                <option value="Academic">Academic</option>
+                <option value="Library">Library</option>
+                <option value="Administrative">Administrative</option>
+                <option value="Research">Research</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+        <div class="mb-6">
+            <label class="block font-bold mb-1">Campus</label>
+            <select th:field="*{campus}" class="w-full border p-2 rounded">
+                <option th:each="c : ${campuses}" th:value="${c.id}" th:text="${c.name}"></option>
+            </select>
+        </div>
+
+        <button type="submit" class="w-full bg-agrume-orange text-white font-bold py-2 px-4 rounded hover:bg-orange-700">Save Building</button>
+    </form>
+</div>
+</body>
+</html>
+
+
+===== ./resource/building/detail.html =====
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/base}">
+<head><title th:text="${building.name} + ' Details'">Details</title></head>
+<body>
+<h1 layout:fragment="page-title" th:text="${building.name}">Building</h1>
+<div layout:fragment="content">
+    <div class="bg-white p-6 rounded shadow max-w-2xl">
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="text-gray-500 text-xs uppercase font-bold">Code</label>
+                <p class="text-lg font-bold" th:text="${building.code}"></p>
+            </div>
+            <div>
+                <label class="text-gray-500 text-xs uppercase font-bold">Year</label>
+                <p class="text-lg" th:text="${building.yearOfConstruction}"></p>
+            </div>
+            <div>
+                <label class="text-gray-500 text-xs uppercase font-bold">Campus</label>
+                <p class="text-lg text-blue-600" th:text="${building.campus.name}"></p>
+            </div>
+            <div>
+                <label class="text-gray-500 text-xs uppercase font-bold">Type</label>
+                <p class="text-lg" th:text="${building.type}"></p>
+            </div>
+        </div>
+        <div class="mt-8 border-t pt-4">
+            <h3 class="font-bold text-gray-700 mb-2">Occupying Departments</h3>
+            <ul class="list-disc pl-5 text-gray-600">
+                <li th:each="d : ${building.departments}" th:text="${d.name}"></li>
+                <li th:if="${#lists.isEmpty(building.departments)}" class="italic text-gray-400">No departments assigned.</li>
+            </ul>
+        </div>
+        <div class="mt-6 flex gap-4">
+            <a th:href="@{/buildings}" class="text-gray-500 hover:text-gray-800">Back</a>
+            <a th:href="@{/buildings/{id}/spaces(id=${building.id})}" class="bg-agrume-navy text-white px-4 py-2 rounded">View Spaces</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+
+
+===== ./resource/building/list.html =====
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/base}">
+<head><title>Buildings</title></head>
+<body>
+<h1 layout:fragment="page-title">Buildings</h1>
+<div layout:fragment="content">
+    <div class="mb-6 flex justify-end" sec:authorize="hasRole('ADMINISTRATOR')">
+        <a href="/buildings/new" class="bg-agrume-orange text-white font-bold py-2 px-4 rounded shadow hover:bg-orange-700 transition">
+            + New Building
+        </a>
+    </div>
+    <div class="bg-white rounded shadow overflow-hidden">
+        <table class="min-w-full leading-normal">
+            <thead>
+            <tr class="bg-agrume-navy text-white text-sm uppercase">
+                <th class="py-3 px-6 text-center w-32">Actions</th>
+                <th class="py-3 px-6 text-left">Name</th>
+                <th class="py-3 px-6 text-left">Code</th>
+                <th class="py-3 px-6 text-left">Type</th>
+                <th class="py-3 px-6 text-left">Campus</th>
+                <th class="py-3 px-6 text-left">Year</th>
+                <th class="py-3 px-6 text-center">More</th>
+            </tr>
+            </thead>
+            <tbody class="text-gray-600 text-sm">
+            <tr th:each="b : ${buildings}" class="border-b border-gray-200 hover:bg-gray-50">
+                <td class="py-3 px-6 text-center flex justify-center space-x-2">
+                    <div sec:authorize="hasRole('ADMINISTRATOR')">
+                        <a href="#" class="text-yellow-600 font-bold mr-2">Edit</a> <form th:action="@{/buildings/{id}/delete(id=${b.id})}" method="post" class="inline" onsubmit="return confirm('Delete?');">
+                        <button type="submit" class="text-red-500 font-bold">X</button>
+                    </form>
+                    </div>
+                    <span sec:authorize="!hasRole('ADMINISTRATOR')" class="text-gray-400 italic">Read Only</span>
+                </td>
+                <td class="py-3 px-6 font-medium" th:text="${b.name}"></td>
+                <td class="py-3 px-6" th:text="${b.code}"></td>
+                <td class="py-3 px-6"><span class="bg-gray-200 py-1 px-2 rounded text-xs" th:text="${b.type}"></span></td>
+                <td class="py-3 px-6" th:text="${b.campus?.name}"></td>
+                <td class="py-3 px-6" th:text="${b.yearOfConstruction}"></td>
+                <td class="py-3 px-6 text-center space-x-2">
+                    <a th:href="@{/buildings/{id}(id=${b.id})}" class="text-blue-600 hover:text-blue-800 font-bold text-xs">Details</a>
+                    <a th:href="@{/buildings/{id}/spaces(id=${b.id})}" class="text-green-600 hover:text-green-800 font-bold text-xs">Spaces</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
+
+
+===== ./resource/building/spaces.html =====
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/base}">
+<head><title>Spaces in Building</title></head>
+<body>
+<h1 layout:fragment="page-title">
+    Spaces in <span th:text="${building.name}" class="text-agrume-orange"></span>
+</h1>
+<div layout:fragment="content">
+    <a th:href="@{/buildings}" class="mb-4 inline-block text-gray-500 hover:text-black">&larr; Back to Buildings</a>
+
+    <div class="bg-white rounded shadow overflow-hidden">
+        <table class="min-w-full leading-normal">
+            <thead>
+            <tr class="bg-gray-100 text-gray-600 uppercase border-b text-sm">
+                <th class="py-3 px-6 text-left">Number</th>
+                <th class="py-3 px-6 text-left">Floor</th>
+                <th class="py-3 px-6 text-left">Type</th>
+                <th class="py-3 px-6 text-left">Capacity</th>
+                <th class="py-3 px-6 text-left">Notes</th>
+            </tr>
+            </thead>
+            <tbody class="text-gray-700 text-sm">
+            <tr th:each="s : ${spaces}" class="border-b hover:bg-gray-50">
+                <td class="py-3 px-6 font-bold" th:text="${s.number}"></td>
+                <td class="py-3 px-6" th:text="${s.floor}"></td>
+                <td class="py-3 px-6" th:text="${s.typeSalle}"></td>
+                <td class="py-3 px-6" th:text="${s.capacity}"></td>
+                <td class="py-3 px-6 italic" th:text="${s.note}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <div th:if="${#lists.isEmpty(spaces)}" class="p-8 text-center text-gray-500">
+            No spaces found in this building.
+        </div>
+    </div>
+</div>
+</body>
+</html>
+
+
+===== ./resource/space/form.html =====
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Create Space</title>
+    <script>
+        function updateForm() {
+            const category = document.getElementById("categorySelect").value;
+            document.getElementById("roomFields").style.display = (category === 'ROOM') ? 'block' : 'none';
+            document.getElementById("techFields").style.display = (category === 'TECHNICAL') ? 'block' : 'none';
+            document.getElementById("circFields").style.display = (category === 'CIRCULATION') ? 'block' : 'none';
+        }
+    </script>
+</head>
+<body>
+<h1 layout:fragment="page-title">New Space</h1>
+<div layout:fragment="content" class="max-w-xl mx-auto bg-white p-8 rounded shadow">
+
+    <form th:action="@{/spaces/save}" th:object="${space}" method="post">
+        <div class="mb-4 flex gap-4">
+            <div class="w-1/2">
+                <label class="block font-bold mb-1">Building</label>
+                <select th:field="*{building}" class="w-full border p-2 rounded">
+                    <option th:each="b : ${buildings}" th:value="${b.id}" th:text="${b.name}"></option>
+                </select>
+            </div>
+            <div class="w-1/2">
+                <label class="block font-bold mb-1">Category</label>
+                <select id="categorySelect" onchange="updateForm()" class="w-full border p-2 rounded bg-gray-100" disabled>
+                    <option value="ROOM" selected>Room (Default)</option>
+                </select>
+                <p class="text-xs text-gray-500 mt-1">*Currently supports Room creation only</p>
+            </div>
+        </div>
+
+        <div class="mb-4 flex gap-4">
+            <div class="w-1/2">
+                <label class="block font-bold mb-1">Number</label>
+                <input type="number" th:field="*{number}" class="w-full border p-2 rounded" required>
+            </div>
+            <div class="w-1/2">
+                <label class="block font-bold mb-1">Floor</label>
+                <input type="number" th:field="*{floor}" class="w-full border p-2 rounded" required>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label class="block font-bold mb-1">Type</label>
+            <select th:field="*{typeSalle}" class="w-full border p-2 rounded">
+                <option value="Classroom">Classroom</option>
+                <option value="Office">Office</option>
+                <option value="Lab">Lab</option>
+                <option value="Restroom">Restroom</option>
+            </select>
+        </div>
+
+        <div id="roomFields" class="border-t pt-4 mt-4">
+            <h3 class="font-bold text-gray-600 mb-2">Room Details</h3>
+            <div class="mb-4">
+                <label class="block font-bold mb-1">Capacity</label>
+                <input type="number" th:field="*{capacity}" class="w-full border p-2 rounded">
+            </div>
+            <div class="mb-4">
+                <label class="inline-flex items-center">
+                    <input type="checkbox" th:field="*{wheelchairAccessible}" class="form-checkbox h-5 w-5 text-orange-600">
+                    <span class="ml-2 text-gray-700">Wheelchair Accessible</span>
+                </label>
+            </div>
+        </div>
+
+        <button type="submit" class="w-full bg-agrume-orange text-white font-bold py-2 px-4 rounded hover:bg-orange-700">Save Space</button>
+    </form>
+</div>
+</body>
+</html>
+
+
+===== ./resource/space/list.html =====
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/base}">
+<head><title>Spaces</title></head>
+<body>
+<h1 layout:fragment="page-title">Spaces Overview</h1>
+<div layout:fragment="content" class="space-y-8">
+
+    <div class="flex justify-end" sec:authorize="hasAnyRole('MANAGER', 'ADMINISTRATOR')">
+        <a href="/spaces/new" class="bg-agrume-orange text-white px-4 py-2 rounded font-bold shadow hover:bg-orange-700 transition">
+            + New Space
+        </a>
+    </div>
+
+    <div class="bg-white rounded shadow overflow-hidden">
+        <div class="bg-agrume-navy px-6 py-3 border-b border-gray-200">
+            <h2 class="text-white font-bold uppercase text-sm">Rooms</h2>
+        </div>
+        <table class="min-w-full leading-normal text-sm">
+            <thead>
+            <tr class="bg-gray-100 text-gray-600 uppercase border-b">
+                <th class="py-2 px-6 text-left">Actions</th>
+                <th class="py-2 px-6 text-left">Building</th>
+                <th class="py-2 px-6 text-left">Number</th>
+                <th class="py-2 px-6 text-left">Type</th>
+                <th class="py-2 px-6 text-left">Nom</th>
+                <th class="py-2 px-6 text-center">Wheelchair</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${rooms}" class="border-b hover:bg-gray-50">
+                <td class="py-2 px-6 text-left">
+                    <span sec:authorize="hasAnyRole('MANAGER', 'ADMINISTRATOR')" class="text-blue-600 font-bold cursor-pointer">Edit</span>
+                </td>
+                <td class="py-2 px-6" th:text="${r.building?.name}"></td>
+                <td class="py-2 px-6 font-bold" th:text="${r.number}"></td>
+                <td class="py-2 px-6" th:text="${r.typeSalle}"></td>
+                <td class="py-2 px-6" th:text="${r.note}"></td>
+                <td class="py-2 px-6 text-center">
+                    <span th:if="${r.wheelchairAccessible}" class="text-green-500 font-bold">Yes</span>
+                    <span th:unless="${r.wheelchairAccessible}" class="text-gray-400">No</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="bg-white rounded shadow overflow-hidden">
+        <div class="bg-gray-700 px-6 py-3 border-b border-gray-200">
+            <h2 class="text-white font-bold uppercase text-sm">Technical Spaces</h2>
+        </div>
+        <table class="min-w-full leading-normal text-sm">
+            <thead>
+            <tr class="bg-gray-100 text-gray-600 uppercase border-b">
+                <th class="py-2 px-6 text-left">Actions</th>
+                <th class="py-2 px-6 text-left">Building</th>
+                <th class="py-2 px-6 text-left">Number</th>
+                <th class="py-2 px-6 text-left">Type</th>
+                <th class="py-2 px-6 text-center">Restricted</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="t : ${techSpaces}" class="border-b hover:bg-gray-50">
+                <td class="py-2 px-6 text-left">
+                    <span sec:authorize="hasAnyRole('MANAGER', 'ADMINISTRATOR')" class="text-blue-600 font-bold cursor-pointer">Edit</span>
+                </td>
+                <td class="py-2 px-6" th:text="${t.building?.name}"></td>
+                <td class="py-2 px-6 font-bold" th:text="${t.number}"></td>
+                <td class="py-2 px-6" th:text="${t.typeSalle}"></td>
+                <td class="py-2 px-6 text-center">
+                    <span th:if="${t.restricted}" class="text-red-500 font-bold">RESTRICTED</span>
+                    <span th:unless="${t.restricted}" class="text-green-500">Open</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="bg-white rounded shadow overflow-hidden">
+        <div class="bg-gray-500 px-6 py-3 border-b border-gray-200">
+            <h2 class="text-white font-bold uppercase text-sm">Circulation</h2>
+        </div>
+        <table class="min-w-full leading-normal text-sm">
+            <thead>
+            <tr class="bg-gray-100 text-gray-600 uppercase border-b">
+                <th class="py-2 px-6 text-left">Actions</th>
+                <th class="py-2 px-6 text-left">Building</th>
+                <th class="py-2 px-6 text-left">Number</th>
+                <th class="py-2 px-6 text-left">Type</th>
+                <th class="py-2 px-6 text-left">Surface Area</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${circSpaces}" class="border-b hover:bg-gray-50">
+                <td class="py-2 px-6 text-left">
+                    <span sec:authorize="hasAnyRole('MANAGER', 'ADMINISTRATOR')" class="text-blue-600 font-bold cursor-pointer">Edit</span>
+                </td>
+                <td class="py-2 px-6" th:text="${c.building?.name}"></td>
+                <td class="py-2 px-6 font-bold" th:text="${c.number}"></td>
+                <td class="py-2 px-6" th:text="${c.typeSalle}"></td>
+                <td class="py-2 px-6" th:text="${c.surfaceArea}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
+
+
+===== ./layout/base.html =====
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title layout:title-pattern="$CONTENT_TITLE - Agrume">Agrume</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        agrume: {
+                            orange: '#F97316',
+                            navy: '#1E3A8A',
+                            light: '#F3F4F6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-agrume-light font-sans text-gray-800 flex h-screen overflow-hidden">
+
+<aside class="w-64 bg-agrume-navy text-white flex flex-col shadow-lg">
+    <div class="h-16 flex items-center justify-center bg-agrume-orange font-bold text-xl tracking-wider shadow-md">
+        AGRUME
+    </div>
+
+    <nav class="flex-1 px-4 py-6 space-y-2">
+        <a href="/dashboard" class="block px-4 py-2 rounded hover:bg-white/10 transition">Dashboard</a>
+
+        <div class="pt-4 pb-2 text-xs text-gray-400 uppercase font-semibold">Resources</div>
+        <a href="/campuses" class="block px-4 py-2 rounded hover:bg-white/10 transition">Campuses</a>
+        <a href="/buildings" class="block px-4 py-2 rounded hover:bg-white/10 transition">Buildings</a>
+        <a href="/spaces" class="block px-4 py-2 rounded hover:bg-white/10 transition">Spaces</a>
+
+        <div sec:authorize="hasRole('ADMINISTRATOR')" class="pt-4 pb-2 text-xs text-gray-400 uppercase font-semibold">Admin</div>
+        <a sec:authorize="hasRole('ADMINISTRATOR')" href="/users" class="block px-4 py-2 rounded hover:bg-white/10 transition">User Management</a>
+    </nav>
+
+    <div class="p-4 bg-black/20 text-sm text-center">
+        <div class="mb-2">Logged in as: <span sec:authentication="name" class="font-bold text-agrume-orange"></span></div>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="text-xs text-gray-300 hover:text-white underline">Logout</button>
+        </form>
+    </div>
+</aside>
+
+<main class="flex-1 flex flex-col overflow-y-auto">
+    <header class="h-16 bg-white shadow-sm flex items-center px-8 justify-between">
+        <h1 class="text-2xl font-bold text-agrume-navy" layout:fragment="page-title">Agrume</h1>
+    </header>
+
+    <div class="p-8">
+        <div layout:fragment="content"></div>
+    </div>
+</main>
+
+</body>
+</html>
+
+
+===== ./main/sign-up.html =====
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Sign Up</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+<div class="bg-white p-8 rounded shadow-md w-96">
+    <h2 class="text-2xl font-bold mb-6 text-center text-orange-600">Create Account</h2>
+
+    <form th:action="@{/register}" th:object="${user}" method="post">
+        <div class="mb-4">
+            <label class="block text-sm font-bold mb-1">Email (Login ID)</label>
+            <input type="email" th:field="*{email}" class="w-full border p-2 rounded" required>
+        </div>
+
+        <div class="flex gap-2 mb-4">
+            <div>
+                <label class="block text-sm font-bold mb-1">First Name</label>
+                <input type="text" th:field="*{firstName}" class="w-full border p-2 rounded" required>
+            </div>
+            <div>
+                <label class="block text-sm font-bold mb-1">Last Name</label>
+                <input type="text" th:field="*{lastName}" class="w-full border p-2 rounded" required>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label class="block text-sm font-bold mb-1">Role</label>
+            <select name="role" class="w-full border p-2 rounded">
+                <option value="Student">Student</option>
+                <option value="Professor">Professor</option>
+                <option value="Manager">Manager</option>
+                <option value="Administrator">Administrator</option>
+            </select>
+        </div>
+
+        <div class="mb-4">
+            <label class="block text-sm font-bold mb-1">Password</label>
+            <input type="password" th:field="*{hashedPassword}" class="w-full border p-2 rounded" required>
+        </div>
+
+        <button type="submit" class="w-full bg-blue-900 text-white py-2 rounded hover:bg-blue-800 font-bold">Sign Up</button>
+    </form>
+    <p class="mt-4 text-sm text-center">
+        Already have an account? <a href="/sign-in" class="text-orange-600 font-bold">Sign In</a>
+    </p>
+</div>
+</body>
+</html>
+
+
+===== ./main/sign-in.html =====
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Sign In</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        function togglePassword() {
+            var x = document.getElementById("password");
+            var icon = document.getElementById("eye-icon");
+            if (x.type === "password") {
+                x.type = "text";
+                icon.classList.add("text-orange-600");
+            } else {
+                x.type = "password";
+                icon.classList.remove("text-orange-600");
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+<div class="bg-white p-8 rounded shadow-md w-96">
+    <h2 class="text-2xl font-bold mb-6 text-center text-blue-900">Sign In</h2>
+    <div th:if="${param.error}" class="mb-4 text-red-500 text-sm text-center font-bold">Invalid credentials</div>
+
+    <form th:action="@{/perform_login}" method="post">
+        <div class="mb-4">
+            <label class="block text-sm font-bold mb-2">Username / Email</label>
+            <input type="text" name="username" class="w-full border p-2 rounded focus:border-orange-500 outline-none" required>
+        </div>
+
+        <div class="mb-6 relative">
+            <label class="block text-sm font-bold mb-2">Password</label>
+            <input type="password" id="password" name="password" class="w-full border p-2 rounded focus:border-orange-500 outline-none" required>
+            <button type="button" onclick="togglePassword()" class="absolute right-3 top-8 text-gray-500 hover:text-gray-700">
+                <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                </svg>
+            </button>
+        </div>
+
+        <button type="submit" class="w-full bg-orange-500 text-white py-2 rounded hover:bg-orange-600 font-bold transition">Login</button>
+    </form>
+    <p class="mt-4 text-sm text-center">
+        <a href="/home" class="text-gray-500 hover:text-gray-800">Back to Home</a> |
+        <a href="/sign-up" class="text-blue-900 font-bold">Sign Up</a>
+    </p>
+</div>
+</body>
+</html>
+
+
+===== ./main/home.html =====
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Agrume - Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex flex-col items-center justify-center h-screen">
+<h1 class="text-5xl font-bold text-orange-600 mb-8">AGRUME</h1>
+<p class="text-xl mb-8">University Resource Management System</p>
+<div class="space-x-4">
+    <a href="/sign-in" class="bg-blue-900 text-white px-6 py-3 rounded hover:bg-blue-800">Sign In</a>
+    <a href="/sign-up" class="bg-orange-500 text-white px-6 py-3 rounded hover:bg-orange-600">Sign Up</a>
+</div>
+</body>
+</html>
+
+
+===== ./main/dashboard.html =====
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Dashboard</title></head>
+<body>
+<h1 layout:fragment="page-title">Dashboard</h1>
+<div layout:fragment="content">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <a href="/campuses" class="bg-white p-6 rounded shadow hover:shadow-lg transition border-l-4 border-agrume-orange">
+            <h3 class="text-xl font-bold">Campuses</h3>
+            <p class="text-gray-500">Manage university locations</p>
+        </a>
+        <a href="/buildings" class="bg-white p-6 rounded shadow hover:shadow-lg transition border-l-4 border-agrume-navy">
+            <h3 class="text-xl font-bold">Buildings</h3>
+            <p class="text-gray-500">View infrastructures</p>
+        </a>
+        <a href="/spaces" class="bg-white p-6 rounded shadow hover:shadow-lg transition border-l-4 border-gray-400">
+            <h3 class="text-xl font-bold">Spaces</h3>
+            <p class="text-gray-500">Rooms & technical areas</p>
+        </a>
+    </div>
+</div>
+</body>
+</html>
+
+
+===== ./admin/user/list.html =====
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/base}">
+<head><title>User Management</title></head>
+<body>
+<h1 layout:fragment="page-title">User Management</h1>
+
+<div layout:fragment="content">
+    <div class="mb-6 flex justify-end">
+        <button class="bg-gray-400 text-white font-bold py-2 px-4 rounded cursor-not-allowed" disabled>
+            + Add New User
+        </button>
+    </div>
+
+    <div class="bg-white rounded shadow overflow-hidden">
+        <table class="min-w-full leading-normal">
+            <thead>
+            <tr class="bg-agrume-navy text-white text-sm uppercase">
+                <th class="py-3 px-6 text-left">ID</th>
+                <th class="py-3 px-6 text-left">Role</th>
+                <th class="py-3 px-6 text-left">First Name</th>
+                <th class="py-3 px-6 text-left">Last Name</th>
+                <th class="py-3 px-6 text-left">Email</th>
+                <th class="py-3 px-6 text-center">Actions</th>
+            </tr>
+            </thead>
+            <tbody class="text-gray-600 text-sm">
+            <tr th:each="user : ${users}" class="border-b border-gray-200 hover:bg-gray-50">
+                <td class="py-3 px-6 text-left" th:text="${user.id}"></td>
+                <td class="py-3 px-6 text-left">
+                    <span class="bg-blue-100 text-blue-800 py-1 px-3 rounded-full text-xs font-bold" th:text="${user.role}"></span>
+                </td>
+                <td class="py-3 px-6 text-left font-medium" th:text="${user.firstName}"></td>
+                <td class="py-3 px-6 text-left font-medium" th:text="${user.lastName}"></td>
+                <td class="py-3 px-6 text-left" th:text="${user.email}"></td>
+
+                <td class="py-3 px-6 text-center">
+                    <form sec:authorize="hasRole('ADMINISTRATOR')" th:action="@{/users/{id}/delete(id=${user.id})}" method="post" onsubmit="return confirm('Are you sure you want to delete this user?');">
+                        <button type="submit" class="text-red-500 hover:text-red-700 font-bold">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div th:if="${#lists.isEmpty(users)}" class="p-8 text-center text-gray-500">
+            No users found.
+        </div>
+    </div>
+</div>
+</body>
+</html>
+
+
+===== ./index.html =====
+
+
+
