@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Dashboard</title></head>
+<body>
+<h1 layout:fragment="page-title">Dashboard</h1>
+<div layout:fragment="content">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <a href="/campuses" class="bg-white p-6 rounded shadow hover:shadow-lg transition border-l-4 border-agrume-orange">
+            <h3 class="text-xl font-bold">Campuses</h3>
+            <p class="text-gray-500">Manage university locations</p>
+        </a>
+        <a href="/buildings" class="bg-white p-6 rounded shadow hover:shadow-lg transition border-l-4 border-agrume-navy">
+            <h3 class="text-xl font-bold">Buildings</h3>
+            <p class="text-gray-500">View infrastructures</p>
+        </a>
+        <a href="/spaces" class="bg-white p-6 rounded shadow hover:shadow-lg transition border-l-4 border-gray-400">
+            <h3 class="text-xl font-bold">Spaces</h3>
+            <p class="text-gray-500">Rooms & technical areas</p>
+        </a>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+
+<head>
+    <title th:text="${campus.id == 0} ? 'New Campus' : 'Edit Campus'">Campus Form</title>
+</head>
+
+<body>
+
+<h1 layout:fragment="page-title"
+    th:text="${campus.id == 0} ? 'Create New Campus' : 'Edit Campus: ' + ${campus.name}">
+    Campus Form
+</h1>
+
+<div layout:fragment="content" class="max-w-2xl mx-auto">
+    <form th:action="@{/campuses/save}" th:object="${campus}" method="post" class="bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4">
+
+        <input type="hidden" th:field="*{id}" />
+
+        <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="name">Campus Name</label>
+            <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-agrume-orange"
+                   id="name" type="text" th:field="*{name}" placeholder="e.g. Triolet" required>
+        </div>
+
+        <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="city">City</label>
+            <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-agrume-orange"
+                   id="city" type="text" th:field="*{city}" placeholder="e.g. Montpellier" required>
+        </div>
+
+        <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="location">Address / Location</label>
+            <textarea class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-agrume-orange"
+                      id="location" th:field="*{location}" rows="2"></textarea>
+        </div>
+
+        <div class="flex flex-wrap -mx-3 mb-6">
+            <div class="w-full md:w-1/2 px-3 mb-6 md:mb-0">
+                <label class="block text-gray-700 text-sm font-bold mb-2" for="latitude">Latitude</label>
+                <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                       id="latitude" type="number" step="any" th:field="*{latitude}">
+            </div>
+            <div class="w-full md:w-1/2 px-3">
+                <label class="block text-gray-700 text-sm font-bold mb-2" for="longitude">Longitude</label>
+                <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                       id="longitude" type="number" step="any" th:field="*{longitude}">
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between">
+            <button class="bg-agrume-orange hover:bg-orange-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline transition"
+                    type="submit">
+                Save Campus
+            </button>
+            <a th:href="@{/campuses}" class="inline-block align-baseline font-bold text-sm text-gray-500 hover:text-gray-800">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>

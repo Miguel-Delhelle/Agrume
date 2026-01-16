@@ -1,4 +1,4 @@
-package dev.mb_labs.agrume.domain.service.Space;
+package dev.mb_labs.agrume.domain.service.resource;
 
 import org.springframework.stereotype.Service;
 

@@ -42,7 +42,7 @@ import java.util.Set;
         name = "role",
         discriminatorType = DiscriminatorType.STRING
 )
-public class User {
+public abstract class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

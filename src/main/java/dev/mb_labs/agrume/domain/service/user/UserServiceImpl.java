@@ -24,7 +24,7 @@ public class UserServiceImpl implements UserService {
     private PasswordEncoder passwordEncoder;
 
     @Autowired
-    private UserRepository utilisateursRepository;
+    private UserRepository userRepository;
 
 
     /**
@@ -54,66 +54,94 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public List<User> findAll(){
-        return new ArrayList<User>(utilisateursRepository.findAll());
+        return new ArrayList<User>(userRepository.findAll());
     }
 
     @Override
     public User findById(int id){
-        return utilisateursRepository.findById(id).orElseThrow(()-> new UserDoesNotExistException(id));
+        return userRepository.findById(id).orElseThrow(()-> new UserDoesNotExistException(id));
     }
 
     @Override
     public User findByEMail(String email){
-        return utilisateursRepository.findByEmail(email).orElseThrow(()-> new UserNotFoundException(email));
+        return userRepository.findByEmail(email).orElseThrow(()-> new UserNotFoundException(email));
     }
 
     @Override
     public List<User> searchByLastName(String lastName) {
-        List<User> prenomUsers = utilisateursRepository.findByFirstNameContainingIgnoreCase(lastName);
-        List<User> nomUsers = utilisateursRepository.findByLastNameContainingIgnoreCase(lastName);
+        List<User> prenomUsers = userRepository.findByFirstNameContainingIgnoreCase(lastName);
+        List<User> nomUsers = userRepository.findByLastNameContainingIgnoreCase(lastName);
         prenomUsers.addAll(nomUsers);
         return prenomUsers.stream().distinct().toList();
     }
 
     @Transactional
     public void delete(Integer id) {
-        User utilisateur = utilisateursRepository.findById(id)
+        User utilisateur = userRepository.findById(id)
                 .orElseThrow(() -> new UserDoesNotExistException(id));
-        utilisateursRepository.delete(utilisateur);
+        userRepository.delete(utilisateur);
     }
 
     @Transactional
     public User putUtilisateur(Integer id, PutUserRequest request) {
-        User utilisateur = utilisateursRepository.findById(id)
+        User utilisateur = userRepository.findById(id)
                 .orElseThrow(() -> new UserDoesNotExistException(id));
         if (request.nom() != null) utilisateur.setLastName(request.nom());
         if (request.prenom() != null) utilisateur.setFirstName(request.prenom());
         if (request.mail() != null) utilisateur.setEmail(request.mail());
         if (request.clearPassword() != null) utilisateur.setHashedPassword(hashPassword(request.clearPassword()));
 
-        return utilisateursRepository.save(utilisateur);
+        return userRepository.save(utilisateur);
     }
 
 
     @Transactional
     public User patchUtilisateur(Integer id, PatchUserRequest request) {
-        User utilisateur = utilisateursRepository.findById(id)
+        User utilisateur = userRepository.findById(id)
                 .orElseThrow(() -> new UserDoesNotExistException(id));
         if (request.nom() != null) utilisateur.setLastName(request.nom());
         if (request.prenom() != null) utilisateur.setFirstName(request.prenom());
         if (request.mail() != null) utilisateur.setEmail(request.mail());
         if (request.clearPassword() != null) utilisateur.setHashedPassword(hashPassword(request.clearPassword()));
 
-        return utilisateursRepository.save(utilisateur);
+        return userRepository.save(utilisateur);
     }
 
     @Transactional
     public User postUtilisateur(RegisterUserRequest request){
         try {
             User utilisateur = this.createUser(request.role(),request.nom(),request.prenom(),request.mail(),request.clearPassword());
-            return utilisateursRepository.save(utilisateur);
+            return userRepository.save(utilisateur);
         } catch (DataIntegrityViolationException exception){
             throw new EMailAlreadyUsedException(request.mail());
         }
+    }
+
+
+    @Override
+    public boolean register(User formUser, String roleName) {
+        Role roleEnum;
+
+        System.out.println(formUser);
+        try {
+            roleEnum = Role.valueOf(roleName);
+        } catch (IllegalArgumentException | NullPointerException e) {
+            roleEnum = Role.Student;
+        }
+
+        //use existing factory to ensure correct Subclass (Student/Manager/etc) is instantiated
+        //note: formUser.getHashedPassword() contains the cleartext from the form binding
+        User correctInstance = this.createUser(
+                roleEnum,
+                formUser.getLastName(),
+                formUser.getFirstName(),
+                formUser.getEMail(),
+                formUser.getHashedPassword()
+        );
+
+        System.out.println(correctInstance);
+
+        userRepository.save(correctInstance);
+        return true;
     }
 }

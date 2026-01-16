@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/base}">
+<head><title>Buildings</title></head>
+<body>
+<h1 layout:fragment="page-title">Buildings</h1>
+<div layout:fragment="content">
+    <div class="mb-6 flex justify-end" sec:authorize="hasRole('ADMINISTRATOR')">
+        <a href="/buildings/new" class="bg-agrume-orange text-white font-bold py-2 px-4 rounded shadow hover:bg-orange-700 transition">
+            + New Building
+        </a>
+    </div>
+    <div class="bg-white rounded shadow overflow-hidden">
+        <table class="min-w-full leading-normal">
+            <thead>
+            <tr class="bg-agrume-navy text-white text-sm uppercase">
+                <th class="py-3 px-6 text-center w-32">Actions</th>
+                <th class="py-3 px-6 text-left">Name</th>
+                <th class="py-3 px-6 text-left">Code</th>
+                <th class="py-3 px-6 text-left">Type</th>
+                <th class="py-3 px-6 text-left">Campus</th>
+                <th class="py-3 px-6 text-left">Year</th>
+                <th class="py-3 px-6 text-center">More</th>
+            </tr>
+            </thead>
+            <tbody class="text-gray-600 text-sm">
+            <tr th:each="b : ${buildings}" class="border-b border-gray-200 hover:bg-gray-50">
+                <td class="py-3 px-6 text-center flex justify-center space-x-2">
+                    <div sec:authorize="hasRole('ADMINISTRATOR')">
+                        <a href="#" class="text-yellow-600 font-bold mr-2">Edit</a> <form th:action="@{/buildings/{id}/delete(id=${b.id})}" method="post" class="inline" onsubmit="return confirm('Delete?');">
+                        <button type="submit" class="text-red-500 font-bold">X</button>
+                    </form>
+                    </div>
+                    <span sec:authorize="!hasRole('ADMINISTRATOR')" class="text-gray-400 italic">Read Only</span>
+                </td>
+                <td class="py-3 px-6 font-medium" th:text="${b.name}"></td>
+                <td class="py-3 px-6" th:text="${b.code}"></td>
+                <td class="py-3 px-6"><span class="bg-gray-200 py-1 px-2 rounded text-xs" th:text="${b.type}"></span></td>
+                <td class="py-3 px-6" th:text="${b.campus?.name}"></td>
+                <td class="py-3 px-6" th:text="${b.yearOfConstruction}"></td>
+                <td class="py-3 px-6 text-center space-x-2">
+                    <a th:href="@{/buildings/{id}(id=${b.id})}" class="text-blue-600 hover:text-blue-800 font-bold text-xs">Details</a>
+                    <a th:href="@{/buildings/{id}/spaces(id=${b.id})}" class="text-green-600 hover:text-green-800 font-bold text-xs">Spaces</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

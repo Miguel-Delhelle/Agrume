@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/base}">
+<head><title>Campuses</title></head>
+<body>
+<h1 layout:fragment="page-title">Campuses</h1>
+<div layout:fragment="content">
+    <div class="mb-6 flex justify-end" sec:authorize="hasRole('ADMINISTRATOR')">
+        <a href="/campuses/new" class="bg-agrume-orange text-white font-bold py-2 px-4 rounded shadow hover:bg-orange-700 transition">
+            + Add New Campus
+        </a>
+    </div>
+    <div class="bg-white rounded shadow overflow-hidden">
+        <table class="min-w-full leading-normal">
+            <thead>
+            <tr class="bg-agrume-navy text-white text-sm uppercase">
+                <th class="py-3 px-6 text-center w-32">Actions</th>
+                <th class="py-3 px-6 text-left">Name</th>
+                <th class="py-3 px-6 text-left">City</th>
+                <th class="py-3 px-6 text-left">Location</th>
+                <th class="py-3 px-6 text-left">Lat/Lon</th>
+                <th class="py-3 px-6 text-center">More</th>
+            </tr>
+            </thead>
+            <tbody class="text-gray-600 text-sm">
+            <tr th:each="c : ${campuses}" class="border-b border-gray-200 hover:bg-gray-50">
+                <td class="py-3 px-6 text-center flex justify-center space-x-2">
+                    <div sec:authorize="hasRole('ADMINISTRATOR')">
+                        <a th:href="@{/campuses/{id}/edit(id=${c.id})}" class="text-yellow-600 hover:text-yellow-800 font-bold mr-2">Edit</a>
+                        <form th:action="@{/campuses/{id}/delete(id=${c.id})}" method="post" class="inline" onsubmit="return confirm('Delete?');">
+                            <button type="submit" class="text-red-500 hover:text-red-700 font-bold">X</button>
+                        </form>
+                    </div>
+                    <span sec:authorize="!hasRole('ADMINISTRATOR')" class="text-gray-400 italic">Read Only</span>
+                </td>
+                <td class="py-3 px-6 font-medium" th:text="${c.name}"></td>
+                <td class="py-3 px-6" th:text="${c.city}"></td>
+                <td class="py-3 px-6" th:text="${c.location}"></td>
+                <td class="py-3 px-6"><span th:text="${c.latitude}"></span> / <span th:text="${c.longitude}"></span></td>
+                <td class="py-3 px-6 text-center">
+                    <a href="#" class="text-blue-600 hover:underline text-xs block">Details</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

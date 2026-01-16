@@ -24,7 +24,7 @@ public class Campus {
     private Set<Building> buildings = new HashSet<Building>();
 
 
-    private Campus() {
+    public Campus() {
     }
 
     public Campus(String name, String city, String location) {
@@ -40,6 +40,15 @@ public class Campus {
         this.latitude = latitude;
         this.longitude = longitude;
         this.buildings = buildings;
+    }
+
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getName() {

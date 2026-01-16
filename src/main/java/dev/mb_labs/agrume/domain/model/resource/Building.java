@@ -37,7 +37,7 @@ public class Building implements Comparable<Building>{
 
 
 
-    private Building() {
+    public Building() {
     }
 
     public Building(String name, String code, BuildingType type, int yearOfConstruction, Campus campus, Set<Space> spaces) {
@@ -47,6 +47,15 @@ public class Building implements Comparable<Building>{
         this.yearOfConstruction = yearOfConstruction;
         this.campus = campus;
         this.spaces = spaces;
+    }
+
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getCode() {

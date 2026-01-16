@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Create Space</title>
+    <script>
+        function updateForm() {
+            const category = document.getElementById("categorySelect").value;
+            document.getElementById("roomFields").style.display = (category === 'ROOM') ? 'block' : 'none';
+            document.getElementById("techFields").style.display = (category === 'TECHNICAL') ? 'block' : 'none';
+            document.getElementById("circFields").style.display = (category === 'CIRCULATION') ? 'block' : 'none';
+        }
+    </script>
+</head>
+<body>
+<h1 layout:fragment="page-title">New Space</h1>
+<div layout:fragment="content" class="max-w-xl mx-auto bg-white p-8 rounded shadow">
+
+    <form th:action="@{/spaces/save}" th:object="${space}" method="post">
+        <div class="mb-4 flex gap-4">
+            <div class="w-1/2">
+                <label class="block font-bold mb-1">Building</label>
+                <select th:field="*{building}" class="w-full border p-2 rounded">
+                    <option th:each="b : ${buildings}" th:value="${b.id}" th:text="${b.name}"></option>
+                </select>
+            </div>
+            <div class="w-1/2">
+                <label class="block font-bold mb-1">Category</label>
+                <select id="categorySelect" onchange="updateForm()" class="w-full border p-2 rounded bg-gray-100" disabled>
+                    <option value="ROOM" selected>Room (Default)</option>
+                </select>
+                <p class="text-xs text-gray-500 mt-1">*Currently supports Room creation only</p>
+            </div>
+        </div>
+
+        <div class="mb-4 flex gap-4">
+            <div class="w-1/2">
+                <label class="block font-bold mb-1">Number</label>
+                <input type="number" th:field="*{number}" class="w-full border p-2 rounded" required>
+            </div>
+            <div class="w-1/2">
+                <label class="block font-bold mb-1">Floor</label>
+                <input type="number" th:field="*{floor}" class="w-full border p-2 rounded" required>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label class="block font-bold mb-1">Type</label>
+            <select th:field="*{typeSalle}" class="w-full border p-2 rounded">
+                <option value="Classroom">Classroom</option>
+                <option value="Office">Office</option>
+                <option value="Lab">Lab</option>
+                <option value="Restroom">Restroom</option>
+            </select>
+        </div>
+
+        <div id="roomFields" class="border-t pt-4 mt-4">
+            <h3 class="font-bold text-gray-600 mb-2">Room Details</h3>
+            <div class="mb-4">
+                <label class="block font-bold mb-1">Capacity</label>
+                <input type="number" th:field="*{capacity}" class="w-full border p-2 rounded">
+            </div>
+            <div class="mb-4">
+                <label class="inline-flex items-center">
+                    <input type="checkbox" th:field="*{wheelchairAccessible}" class="form-checkbox h-5 w-5 text-orange-600">
+                    <span class="ml-2 text-gray-700">Wheelchair Accessible</span>
+                </label>
+            </div>
+        </div>
+
+        <button type="submit" class="w-full bg-agrume-orange text-white font-bold py-2 px-4 rounded hover:bg-orange-700">Save Space</button>
+    </form>
+</div>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/base}">
+<head><title>Spaces</title></head>
+<body>
+<h1 layout:fragment="page-title">Spaces Overview</h1>
+<div layout:fragment="content" class="space-y-8">
+
+    <div class="flex justify-end" sec:authorize="hasAnyRole('MANAGER', 'ADMINISTRATOR')">
+        <a href="/spaces/new" class="bg-agrume-orange text-white px-4 py-2 rounded font-bold shadow hover:bg-orange-700 transition">
+            + New Space
+        </a>
+    </div>
+
+    <div class="bg-white rounded shadow overflow-hidden">
+        <div class="bg-agrume-navy px-6 py-3 border-b border-gray-200">
+            <h2 class="text-white font-bold uppercase text-sm">Rooms</h2>
+        </div>
+        <table class="min-w-full leading-normal text-sm">
+            <thead>
+            <tr class="bg-gray-100 text-gray-600 uppercase border-b">
+                <th class="py-2 px-6 text-left">Actions</th>
+                <th class="py-2 px-6 text-left">Building</th>
+                <th class="py-2 px-6 text-left">Number</th>
+                <th class="py-2 px-6 text-left">Type</th>
+                <th class="py-2 px-6 text-left">Capacity</th>
+                <th class="py-2 px-6 text-center">Wheelchair</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${rooms}" class="border-b hover:bg-gray-50">
+                <td class="py-2 px-6 text-left">
+                    <span sec:authorize="hasAnyRole('MANAGER', 'ADMINISTRATOR')" class="text-blue-600 font-bold cursor-pointer">Edit</span>
+                </td>
+                <td class="py-2 px-6" th:text="${r.building?.name}"></td>
+                <td class="py-2 px-6 font-bold" th:text="${r.number}"></td>
+                <td class="py-2 px-6" th:text="${r.typeSalle}"></td>
+                <td class="py-2 px-6" th:text="${r.capacity}"></td>
+                <td class="py-2 px-6 text-center">
+                    <span th:if="${r.wheelchairAccessible}" class="text-green-500 font-bold">Yes</span>
+                    <span th:unless="${r.wheelchairAccessible}" class="text-gray-400">No</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="bg-white rounded shadow overflow-hidden">
+        <div class="bg-gray-700 px-6 py-3 border-b border-gray-200">
+            <h2 class="text-white font-bold uppercase text-sm">Technical Spaces</h2>
+        </div>
+        <table class="min-w-full leading-normal text-sm">
+            <thead>
+            <tr class="bg-gray-100 text-gray-600 uppercase border-b">
+                <th class="py-2 px-6 text-left">Actions</th>
+                <th class="py-2 px-6 text-left">Building</th>
+                <th class="py-2 px-6 text-left">Number</th>
+                <th class="py-2 px-6 text-left">Type</th>
+                <th class="py-2 px-6 text-center">Restricted</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="t : ${techSpaces}" class="border-b hover:bg-gray-50">
+                <td class="py-2 px-6 text-left">
+                    <span sec:authorize="hasAnyRole('MANAGER', 'ADMINISTRATOR')" class="text-blue-600 font-bold cursor-pointer">Edit</span>
+                </td>
+                <td class="py-2 px-6" th:text="${t.building?.name}"></td>
+                <td class="py-2 px-6 font-bold" th:text="${t.number}"></td>
+                <td class="py-2 px-6" th:text="${t.typeSalle}"></td>
+                <td class="py-2 px-6 text-center">
+                    <span th:if="${t.restricted}" class="text-red-500 font-bold">RESTRICTED</span>
+                    <span th:unless="${t.restricted}" class="text-green-500">Open</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="bg-white rounded shadow overflow-hidden">
+        <div class="bg-gray-500 px-6 py-3 border-b border-gray-200">
+            <h2 class="text-white font-bold uppercase text-sm">Circulation</h2>
+        </div>
+        <table class="min-w-full leading-normal text-sm">
+            <thead>
+            <tr class="bg-gray-100 text-gray-600 uppercase border-b">
+                <th class="py-2 px-6 text-left">Actions</th>
+                <th class="py-2 px-6 text-left">Building</th>
+                <th class="py-2 px-6 text-left">Number</th>
+                <th class="py-2 px-6 text-left">Type</th>
+                <th class="py-2 px-6 text-left">Surface Area</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${circSpaces}" class="border-b hover:bg-gray-50">
+                <td class="py-2 px-6 text-left">
+                    <span sec:authorize="hasAnyRole('MANAGER', 'ADMINISTRATOR')" class="text-blue-600 font-bold cursor-pointer">Edit</span>
+                </td>
+                <td class="py-2 px-6" th:text="${c.building?.name}"></td>
+                <td class="py-2 px-6 font-bold" th:text="${c.number}"></td>
+                <td class="py-2 px-6" th:text="${c.typeSalle}"></td>
+                <td class="py-2 px-6" th:text="${c.surfaceArea}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

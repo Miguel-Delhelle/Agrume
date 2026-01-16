@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/base}">
+<head><title th:text="${building.name} + ' Details'">Details</title></head>
+<body>
+<h1 layout:fragment="page-title" th:text="${building.name}">Building</h1>
+<div layout:fragment="content">
+    <div class="bg-white p-6 rounded shadow max-w-2xl">
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="text-gray-500 text-xs uppercase font-bold">Code</label>
+                <p class="text-lg font-bold" th:text="${building.code}"></p>
+            </div>
+            <div>
+                <label class="text-gray-500 text-xs uppercase font-bold">Year</label>
+                <p class="text-lg" th:text="${building.yearOfConstruction}"></p>
+            </div>
+            <div>
+                <label class="text-gray-500 text-xs uppercase font-bold">Campus</label>
+                <p class="text-lg text-blue-600" th:text="${building.campus.name}"></p>
+            </div>
+            <div>
+                <label class="text-gray-500 text-xs uppercase font-bold">Type</label>
+                <p class="text-lg" th:text="${building.type}"></p>
+            </div>
+        </div>
+        <div class="mt-8 border-t pt-4">
+            <h3 class="font-bold text-gray-700 mb-2">Occupying Departments</h3>
+            <ul class="list-disc pl-5 text-gray-600">
+                <li th:each="d : ${building.departments}" th:text="${d.name}"></li>
+                <li th:if="${#lists.isEmpty(building.departments)}" class="italic text-gray-400">No departments assigned.</li>
+            </ul>
+        </div>
+        <div class="mt-6 flex gap-4">
+            <a th:href="@{/buildings}" class="text-gray-500 hover:text-gray-800">Back</a>
+            <a th:href="@{/buildings/{id}/spaces(id=${building.id})}" class="bg-agrume-navy text-white px-4 py-2 rounded">View Spaces</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>
