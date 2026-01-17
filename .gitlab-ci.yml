@@ -36,7 +36,6 @@ deploy_prod:
     - cp target/*.jar /opt/agrume/agrume-app.jar
     # 2. Redémarrage du service
     - sudo systemctl restart agrume
-  # Ce job ne se lance que si le build a réussi
   needs: ["build_jar"]
   only:
     - main
