@@ -15,7 +15,6 @@ public class LoggingConfig {
 
     private static final Logger logger = LoggerFactory.getLogger(LoggingConfig.class);
 
-    // C'est ici que j'ai changé le package pour matcher ton projet
     @Pointcut("execution(* dev.mb_labs.agrume.domain.service..*(..))")
     public void serviceMethods() {}
 

@@ -37,7 +37,6 @@ public class AdminImportController {
             return "redirect:/dashboard";
         }
 
-        // On utilise le dossier temporaire système (/tmp ou C:\Users\...\AppData\Local\Temp)
         String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
         String filename = "import-" + timestamp + ".ics";
         Path tempPath = Paths.get(System.getProperty("java.io.tmpdir"), filename);
@@ -46,7 +45,6 @@ public class AdminImportController {
             logger.info("Réception du fichier ICS, sauvegarde temporaire vers : {}", tempPath);
             Files.copy(file.getInputStream(), tempPath, StandardCopyOption.REPLACE_EXISTING);
 
-            // Lancement du service d'importation
             importService.importFromLocalFile(tempPath.toString());
 
             redirectAttributes.addFlashAttribute("success", "Importation réussie ! Les données ont été mises à jour.");
@@ -55,7 +53,6 @@ public class AdminImportController {
             logger.error("Echec de l'importation", e);
             redirectAttributes.addFlashAttribute("error", "Erreur lors de l'importation : " + e.getMessage());
         } finally {
-            // Nettoyage impératif
             try {
                 Files.deleteIfExists(tempPath);
                 logger.info("Fichier temporaire supprimé.");

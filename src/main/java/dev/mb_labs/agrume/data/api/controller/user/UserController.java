@@ -53,11 +53,7 @@ public class UserController {
                 .body(UserDTO.from(userCree));
         }
 
-//    /* =======================
-//       PUT (remplacement complet)
-//       ======================= */
-
-         //PUT /api/users/{id}
+        // PUT /api/users/{id}
         @PutMapping("/{id}")
         public ResponseEntity<UserDTO> updateUser(@PathVariable Integer id, @RequestBody PutUserRequest put) {
             UserDTO utilisateur = UserDTO.from(userServiceImpl.putUtilisateur (id, put));
@@ -66,11 +62,8 @@ public class UserController {
                     .body(utilisateur);
         }
 
-//    /* =======================
-//       PATCH (mise à jour partielle)
-//       ======================= */
-//
-//        // PATCH /api/users/{id}
+
+        // PATCH /api/users/{id}
         @PatchMapping("/{id}")
         public ResponseEntity<UserDTO> patchUser(@PathVariable Integer id, @Valid @RequestBody PatchUserRequest patch){
             UserDTO utilisateur = UserDTO.from(userServiceImpl.patchUtilisateur (id, patch));
@@ -78,11 +71,9 @@ public class UserController {
                     .status(HttpStatus.ACCEPTED)
                     .body(utilisateur);
         }
-//
-//    /* =======================
-//       DELETE
-//       ======================= */
-//
+
+
+
         // DELETE /api/users/{id}
         @DeleteMapping("/{id}")
         public ResponseEntity<Void> deleteUser(@PathVariable Integer id) {

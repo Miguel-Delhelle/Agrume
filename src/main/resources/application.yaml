@@ -4,13 +4,12 @@ spring:
   profiles:
     active: dev
 
-  # Thymeleaf
   thymeleaf:
     prefix: classpath:/templates/
     suffix: .html
     mode: HTML
     encoding: UTF-8
-    cache: false # Tu peux le passer à true en prod via profil
+    cache: false
 
 server:
-  port: 9000 # Port par défaut si pas surchargé
+  port: 9000
