@@ -1,0 +1,106 @@
+                                           ┌───────────┐                                             
+                                           │SessionType│                                             
+┌────────────────┐                         ├───────────┤                                             
+│AcademicUnitType│   ┌─────────────────┐   │Lecture    │                    ┌──────────────────┐     
+├────────────────┤   │DegreeProgramType│   │Tutorial   │                    │User              │     
+│Faculty         │   ├─────────────────┤   │Seminar    │                    ├──────────────────┤     
+│School          │   │Bachelor         │   │Lab        │                    │firstName : String│     
+│College         │   │Master           │   │Practical  │                    │lastName : String │     
+│Institute       │   │Doctorate        │   │Workshop   │                    │role : Role       │     
+│Other           │   │Other            │   │Exam       │                    └──────────────────┘     
+└────────────────┘   └─────────────────┘   │Assessment │                                             
+                                           │Special    │                                             
+                                           └───────────┘                                             
+                                                                                                     
+                                                                                                     
+                     ┌───────────────┐                                                     |         
+                     │SpaceType      │                                                     |         
+                     ├───────────────┤                                                     |         
+                     │LectureHall    │                                                     |         
+                     │Classroom      │                                                     |         
+                     │SeminarRoom    │                                                     |         
+                     │TutorialRoom   │                                                     |         
+                     │Lab            │                                                     |         
+                     │ComputerLab    │                                                     |         
+                     │Studio         │                                                     |         
+                     │Workshop       │                                                     |         
+┌─────────────────┐  │Office         │                                                     |         
+│BuildingType     │  │MeetingRoom    │                                                     |         
+├─────────────────┤  │ConferenceRoom │                                                     |         
+│Academic         │  │Auditorium     │   ┌─────────────┐         ┌───────────────────────┐ |         
+│Administrative   │  │ExhibitionSpace│   │Role         │         │AcademicUnit           │ |         
+│Research         │  │Theatre        │   ├─────────────┤         ├───────────────────────┤ |         
+│Residential      │  │Cinema         │   │Student      │         │type : AcademicUnitType│ |         
+│Sports           │  │LibraryRoom    │   │Professor    │         │name : String          │ |         
+│Library          │  │StudyRoom      │   │Manager      │         │shortName : String     │ |         
+│StudentServices  │  │Lounge         │   │Administrator│         └───────────────────────┘ |         
+│TechnicalServices│  │Cafeteria      │   └─────────────┘                                   |         
+│Other            │  │Kitchen        │                                                     |         
+└─────────────────┘  │Shop           │                                                     |         
+                     │LockerRoom     │                                                     |         
+                     │Restroom       │                                                     |         
+                     │Storage        │                                                     |         
+                     │ServerRoom     │                                                     |         
+                     │MaintenanceRoom│                                                     |         
+                     │Hall           │                                                     |         
+                     │Hallway        │                                                     |         
+                     │Staircase      │                                                     |         
+                     │Elevator       │                                                     |         
+                     │Balcony        │                                                     |         
+                     │Other          │                                                     |         
+                     └───────────────┘                                                     |         
+                                                                                                     
+                       ┌─────────────────┐                                                           
+                       │Campus           │                                                           
+                       ├─────────────────┤         ┌────────────────┐                                
+                       │name : String    │         │Department      │                                
+                       │                 │         ├────────────────┤                                
+                       │city : String    │         │name : String   │                                
+                       │location : String│         │staffCount : int│                                
+                       │latitude : Float │         └────────────────┘                                
+                       │longitude : Float│                                                           
+                       └─────────────────┘                                                           
+                                |                                                                    
+                                                                                                     
+                   ┌────────────────────────┐                   ┌──────────────────────────────┐  |  
+                   │Building                │                   │DegreeProgram                 │  |  
+                   ├────────────────────────┤                   ├──────────────────────────────┤  |  
+                   │name : String           │                   │field : String                │  |  
+                   │code : String           │                   │type : DegreeProgramType      │  |  
+                   │yearOfConstruction : int│                   │major : String                │  |  
+                   │type : BuildingType     │                   │specialization : String | null│  |  
+                   └────────────────────────┘                   └──────────────────────────────┘  |  
+                                                                                                     
+                                                                          ┌─────────────┐            
+                                                                          │Course       │            
+                                                                          ├─────────────┤            
+                                                                          │name : String│            
+                                                                          │code : String│            
+                                                                          └─────────────┘            
+                                                                                                     
+                                                                          ┌────────────────────┐     
+                                                                          │Session             │     
+                                                                          ├────────────────────┤     
+                                                                          │type : SessionType  │     
+                                                                          │startTime : DateTime│     
+                                                                          │endTime : DateTime  │     
+                                                                          └────────────────────┘     
+                                                                                                     
+                                                                                                     
+                        ┌───────────────────┐   ┌────────────────────┐   ┌──────────────────────────┐
+                        │CirculationSpace   │   │TechnicalSpace      │   │Room                      │
+                        ├───────────────────┤   ├────────────────────┤   ├──────────────────────────┤
+                        │surfaceArea : float│   │restricted : boolean│   │capacity : int            │
+                        └───────────────────┘   └────────────────────┘   │wheelchairAccess : boolean│
+                                                                         └──────────────────────────┘
+                                                                                                     
+                                     ┌─────────────────┐                                             
+                                     │Space            │                                             
+                                     ├─────────────────┤                                             
+                                     │note : String    │                                             
+                                     │floor : int      │                                             
+                                     │number : int     │                                             
+                                     │type : SpaceType │                                             
+                                     │                 │                                             
+                                     │location : String│                                             
+                                     └─────────────────┘                                             

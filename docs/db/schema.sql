@@ -1,9 +1,9 @@
 -- Note: this SQL script isn't made to be ran in a relational database instance, because JPA automatically generates the database schema for persistence based on annotation in the code
--- This script is just for listing the tables for entities and relations between them defined in the model
--- as an SQL schema
+-- This script is just for listing the tables for entities and relations between them defined in the model as an SQL schema.
 
 
--- We use VARCHAR() for all enum types for JPA simplicity
+-- we use VARCHAR() for all enum types for JPA simplicity
+
 -- AcademicUnitType: Faculty, School, College, Institute, Other
 -- DegreeProgramType: Bachelor, Master, Doctorate, Other
 -- SessionType: Lecture, Tutorial, Seminar, Lab, Practical, Workshop, Exam, Assessment, Special

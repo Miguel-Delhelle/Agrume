@@ -1,7 +1,7 @@
 @startuml
 skinparam classAttributeIconSize 0
 
-' ENUMS
+' ENUM TYPES / ENUMERATIONS
 
 enum AcademicUnitType {
   Faculty
@@ -77,25 +77,30 @@ enum SpaceType {
   Other
 }
 
+enum Role {
+  Student
+  Professor
+  Manager
+  Administrator
+}
+
+
 
 
 ' ACADEMIC DIMENSION
 
 class AcademicUnit {
-  id : int
   type : AcademicUnitType
   name : String
   shortName : String
 }
 
 class Department {
-  id : int
   name : String
   staffCount : int
 }
 
 class DegreeProgram {
-  id : int
   field : String
   type : DegreeProgramType
   major : String
@@ -103,13 +108,11 @@ class DegreeProgram {
 }
 
 class Course {
-  id : int
   name : String
   code : String
 }
 
 class Session {
-  id : int
   type : SessionType
   startTime : DateTime
   endTime : DateTime
@@ -120,7 +123,6 @@ class Session {
 ' RESOURCE / SPATIAL DIMENSION
 
 class Campus {
-  id : int
   name : String
 
   city : String
@@ -130,7 +132,6 @@ class Campus {
 }
 
 class Building {
-  id : int
   name : String
   code : String
   yearOfConstruction : int
@@ -138,7 +139,6 @@ class Building {
 }
 
 abstract class Space {
-  id : int
   note : String
   floor : int
   number : int
@@ -164,15 +164,7 @@ class TechnicalSpace {
 
 ' INHERITANCE
 
-enum Role {
-  Student
-  Professor
-  Manager
-  Administrator
-}
-
 class User {
-  id : int
   firstName : String
   lastName : String
   role : Role
@@ -190,23 +182,28 @@ TechnicalSpace --|> Space
 
 ' ASSOCIATIONS
 
-AcademicUnit "1" -- "0..*" Department
-AcademicUnit "1" -- "0..*" DegreeProgram
-User "1" -- "0..2" AcademicUnit
+' Academic dimension
 
-Department "0..*" -- "0..*" Course
-DegreeProgram "1" -- "0..*" Course
+AcademicUnit "1" o-- "departments 0..*" Department : contains
+AcademicUnit "1" o-- "degreePrograms 0..*" DegreeProgram : offers
+User "1" -- "heads 0..2" AcademicUnit : leads
 
-Department "0..3" -- "0..*" DegreeProgram
-Department "1..2" -- "1..4" Building
+Department "departments 0..*" -- "courses 0..*" Course : manages
+DegreeProgram "program 1" o-- "courses 0..*" Course : includes
 
-User "1" -- "1..5" Course
-User "1" -- "1..2" DegreeProgram
-User "1" -- "1..2" Department
-Course "1" -- "0..*" Session
-Session "1" -- "1..*" Room
+Department "departments 0..3" -- "degreePrograms 0..*" DegreeProgram : oversees
+Department "departments 1..2" o-- "buildings 1..4" Building : operates
 
-Campus "1" -- "1..*" Building
-Building "1" -- "1..*" Space
+User "1" -- "teaches 1..5" Course
+User "1" -- "directs 1..2" DegreeProgram
+User "1" -- "heads 1..2" Department : leads
+Course "1" o-- "sessions 0..*" Session : happensDuring
+Session "session 1" -- "rooms 1..*" Room : isLocatedIn
+
+' Resource (spatial) dimension
+
+Campus "1" o-- "buildings 1..*" Building : contains
+Building "1" *-- "spaces 1..*" Space : isMadeOf
+
 
 @enduml
