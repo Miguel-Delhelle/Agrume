@@ -1,19 +1,25 @@
--- =========================================================
--- ENUM-LIKE COLUMNS AS VARCHAR
--- =========================================================
+-- Note: this SQL script isn't made to be ran in a relational database instance, because JPA automatically generates the database schema for persistence based on annotation in the code
+-- This script is just for listing the tables for entities and relations between them defined in the model
+-- as an SQL schema
 
--- We use VARCHAR for all enums for JPA simplicity
 
+-- We use VARCHAR() for all enum types for JPA simplicity
 -- AcademicUnitType: Faculty, School, College, Institute, Other
 -- DegreeProgramType: Bachelor, Master, Doctorate, Other
 -- SessionType: Lecture, Tutorial, Seminar, Lab, Practical, Workshop, Exam, Assessment, Special
 -- BuildingType: Academic, Administrative, Research, Residential, Sports, Library, StudentServices, TechnicalServices, Other
--- SpaceType: see full list in comment
+-- SpaceType: *a lot*
+           -- (Rooms) LectureHall, Classroom, SeminarRoom, TutorialRoom, Lab, ComputerLab, Studio, Workshop, Office, MeetingRoom, ConferenceRoom, Auditorium, ExhibitionSpace, Theatre, Cinema, LibraryRoom, StudyRoom, Lounge, Cafeteria, Kitchen, Shop, LockerRoom, Restroom,
+           -- (Technical) Storage, ServerRoom, MaintenanceRoom,
+           -- (Circulation) Hall, Hallway, Staircase, Elevator, Balcony,
+           -- Other
 -- SpaceCategory: ROOM, CIRCULATION, TECHNICAL
 
--- =========================================================
--- CAMPUS
--- =========================================================
+
+
+-- Resource (spatial, physical) entity tables:
+
+-- FR: Campus
 CREATE TABLE campus (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
@@ -24,9 +30,7 @@ CREATE TABLE campus (
     longitude DOUBLE PRECISION
 );
 
--- =========================================================
--- BUILDING
--- =========================================================
+-- FR: Bâtiment
 CREATE TABLE building (
     id SERIAL PRIMARY KEY,
     campus_id INT NOT NULL REFERENCES campus(id) ON DELETE CASCADE,
@@ -36,9 +40,7 @@ CREATE TABLE building (
     type VARCHAR(50) NOT NULL  -- BuildingType
 );
 
--- =========================================================
--- SPACE (flattened table for Room, CirculationSpace, TechnicalSpace)
--- =========================================================
+-- FR: Espace (peut être une salle, une espace technique comme un placard ou une espace de maintenance, ou un espace de circulation comme un couloir, un hall, des escaliers, un ascenseur, un balcon, etc)
 CREATE TABLE space (
     id SERIAL PRIMARY KEY,
     building_id INT NOT NULL REFERENCES building(id) ON DELETE CASCADE,
@@ -53,29 +55,33 @@ CREATE TABLE space (
     capacity INT,
     wheelchair_access BOOLEAN,
 
-    -- Circulation-specific attributes
+    -- Circulation space specific attributes
     surface_area DOUBLE PRECISION,
 
-    -- Technical-specific attributes
+    -- Technical space specific attributes
     restricted BOOLEAN
 );
 
--- =========================================================
--- USER
--- =========================================================
 
+
+
+-- User table
+-- FR: Utilisateur
 CREATE TABLE user_ (
     id SERIAL PRIMARY KEY,
     first_name VARCHAR(50) NOT NULL,
     last_name VARCHAR(255) NOT NULL,
-    role VARCHAR(50) NOT NULL,
+    role VARCHAR(50) NOT NULL, -- Role (enum type)
     email VARCHAR(63) NOT NULL,
     hashed_password VARCHAR(127) NOT NULL
 );
 
--- =========================================================
--- ACADEMIC UNIT
--- =========================================================
+
+
+
+-- Academic entity tables:
+
+-- FR: Composante (ex: Faculté des Sciences)
 CREATE TABLE academic_unit (
     id SERIAL PRIMARY KEY,
     type VARCHAR(50) NOT NULL,  -- AcademicUnitType
@@ -84,9 +90,7 @@ CREATE TABLE academic_unit (
     head_user_id INT REFERENCES user_(id) ON DELETE SET NULL
 );
 
--- =========================================================
--- DEPARTMENT
--- =========================================================
+-- FR: Département (ex: Informatique)
 CREATE TABLE department (
     id SERIAL PRIMARY KEY,
     academic_unit_id INT REFERENCES academic_unit(id) ON DELETE SET NULL,
@@ -95,9 +99,7 @@ CREATE TABLE department (
     head_user_id INT REFERENCES user_(id) ON DELETE SET NULL
 );
 
--- =========================================================
--- DEGREE PROGRAM
--- =========================================================
+-- FR: Formation spécifique (ex: Master 2 + spécialisation ou "parcours" "Intégration de Compétences")
 CREATE TABLE degree_program (
     id SERIAL PRIMARY KEY,
     academic_unit_id INT NOT NULL REFERENCES academic_unit(id) ON DELETE CASCADE,
@@ -108,9 +110,7 @@ CREATE TABLE degree_program (
     director_user_id INT REFERENCES user_(id) ON DELETE SET NULL
 );
 
--- =========================================================
--- COURSE
--- =========================================================
+-- FR: Enseignement (ex: HAI932I - Technologies du Web Avancées)
 CREATE TABLE course (
     id SERIAL PRIMARY KEY,
     degree_program_id INT REFERENCES degree_program(id) ON DELETE CASCADE,
@@ -119,30 +119,33 @@ CREATE TABLE course (
     professor_user_id INT REFERENCES user_(id) ON DELETE SET NULL
 );
 
--- =========================================================
--- DEPARTMENT <-> COURSE many-to-many
--- =========================================================
+
+
+-- Associations between entities
+
+-- FR: association Département - Enseignement (certains enseignements sont sous la "responsabilité" de ou assurés/proposés/gérés par un voire plusieurs départements d'une université)
 CREATE TABLE department_course (
     department_id INT NOT NULL REFERENCES department(id) ON DELETE CASCADE,
     course_id INT NOT NULL REFERENCES course(id) ON DELETE CASCADE,
     PRIMARY KEY(department_id, course_id)
 );
 
+-- FR: association Département - Formation (similaire aux enseignements, les formations sont gérés par des départements)
 CREATE TABLE department_degree_program (
     department_id INT NOT NULL REFERENCES department(id) ON DELETE CASCADE,
     degree_program_id INT NOT NULL REFERENCES degree_program(id) ON DELETE CASCADE,
     PRIMARY KEY(department_id, degree_program_id)
 );
 
+-- FR: association Département - Bâtiment (Un Département opère ou gère un ou plusieurs Bâtiments de campus)
+-- C'est la relation "exploite" proposée du sujet
 CREATE TABLE department_building (
     department_id INT NOT NULL REFERENCES department(id) ON DELETE CASCADE,
     building_id INT NOT NULL REFERENCES building(id) ON DELETE CASCADE,
     PRIMARY KEY(department_id, building_id)
 );
 
--- =========================================================
--- SESSION
--- =========================================================
+-- FR: Créneau de module d'enseignement
 CREATE TABLE session (
     id SERIAL PRIMARY KEY,
     course_id INT NOT NULL REFERENCES course(id) ON DELETE CASCADE,
@@ -151,24 +154,12 @@ CREATE TABLE session (
     end_time TIMESTAMP NOT NULL
 );
 
--- =========================================================
--- SESSION <-> SPACE many-to-many
--- =========================================================
+-- FR: Association Créneau - Espace (Salle)
 CREATE TABLE session_space (
     session_id INT NOT NULL REFERENCES session(id) ON DELETE CASCADE,
     space_id INT NOT NULL REFERENCES space(id) ON DELETE CASCADE,
     PRIMARY KEY(session_id, space_id)
 );
 
--- =========================================================
--- OPTIONAL ADDITIONAL INDEXES
--- =========================================================
-CREATE INDEX idx_building_campus ON building(campus_id);
-CREATE INDEX idx_space_building ON space(building_id);
-CREATE INDEX idx_department_unit ON department(academic_unit_id);
-CREATE INDEX idx_degree_program_unit ON degree_program(academic_unit_id);
-CREATE INDEX idx_course_degree_program ON course(degree_program_id);
-CREATE INDEX idx_session_course ON session(course_id);
 
-
--- need domain constraints
+-- with some domain constraints for VARCHARs that translate to enum types in Java

@@ -1,9 +1,7 @@
 @startuml
 skinparam classAttributeIconSize 0
 
-' =========================
 ' ENUMS
-' =========================
 
 enum AcademicUnitType {
   Faculty
@@ -71,16 +69,17 @@ enum SpaceType {
   Storage
   ServerRoom
   MaintenanceRoom
-  CirculationSpace
+  Hall
+  Hallway
   Staircase
   Elevator
   Balcony
   Other
 }
 
-' =========================
+
+
 ' ACADEMIC DIMENSION
-' =========================
 
 class AcademicUnit {
   id : int
@@ -116,9 +115,9 @@ class Session {
   endTime : DateTime
 }
 
-' =========================
-' RESOURCE / FACILITIES DIMENSION
-' =========================
+
+
+' RESOURCE / SPATIAL DIMENSION
 
 class Campus {
   id : int
@@ -161,9 +160,9 @@ class TechnicalSpace {
   restricted : boolean
 }
 
-' =========================
+
+
 ' INHERITANCE
-' =========================
 
 enum Role {
   Student
@@ -179,17 +178,17 @@ class User {
   role : Role
 }
 
-' =========================
+
+
 ' INHERITANCE
-' =========================
 
 Room --|> Space
 CirculationSpace --|> Space
 TechnicalSpace --|> Space
 
-' =========================
+
+
 ' ASSOCIATIONS
-' =========================
 
 AcademicUnit "1" -- "0..*" Department
 AcademicUnit "1" -- "0..*" DegreeProgram
