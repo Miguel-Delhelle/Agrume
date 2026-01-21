@@ -29,7 +29,7 @@ public class MainWebController {
 
     @GetMapping("/sign-up")
     public String signup(Model model) {
-        //model.addAttribute("user", new User());
+        model.addAttribute("user", new User());
         return "main/sign-up";
     }
 

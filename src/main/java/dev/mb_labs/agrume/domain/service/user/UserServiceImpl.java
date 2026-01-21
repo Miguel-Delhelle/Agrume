@@ -135,7 +135,7 @@ public class UserServiceImpl implements UserService {
                 roleEnum,
                 formUser.getLastName(),
                 formUser.getFirstName(),
-                formUser.getEMail(),
+                formUser.getEmail(),
                 formUser.getHashedPassword()
         );
 

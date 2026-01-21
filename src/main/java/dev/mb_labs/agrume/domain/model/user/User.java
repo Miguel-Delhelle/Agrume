@@ -3,7 +3,6 @@ package dev.mb_labs.agrume.domain.model.user;
 
 import dev.mb_labs.agrume.domain.model.academic.Course;
 import jakarta.persistence.*;
-import org.hibernate.validator.constraints.UniqueElements;
 
 import java.util.Objects;
 import java.util.Set;
@@ -42,7 +41,7 @@ import java.util.Set;
         name = "role",
         discriminatorType = DiscriminatorType.STRING
 )
-public abstract class User {
+public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -133,7 +132,7 @@ public abstract class User {
         this.coursesTaught = coursesTaught;
     }
 
-    public String getEMail() {
+    public String getEmail() {
         return email;
     }
 

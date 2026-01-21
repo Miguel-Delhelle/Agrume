@@ -135,7 +135,7 @@ public class IcsDataToDomainPersist {
                                 Map<String, DegreeProgram> managedDegrees) {
         for (Course course : courseMap.values()) {
             if (course.getProfessor() != null) {
-                User managedProf = managedUsers.get(course.getProfessor().getEMail());
+                User managedProf = managedUsers.get(course.getProfessor().getEmail());
                 if (managedProf != null) course.setProfessor(managedProf);
             }
             if (course.getDegreeProgram() != null) {

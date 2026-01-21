@@ -10,7 +10,7 @@ public record UserDTO(Integer id, String prenom, String nom, String mail) {
         id = user.getId();
         prenom = user.getFirstName();
         nom = user.getLastName();
-        mail = user.getEMail();
+        mail = user.getEmail();
         return new UserDTO(id,prenom,nom,mail);
     }
 }

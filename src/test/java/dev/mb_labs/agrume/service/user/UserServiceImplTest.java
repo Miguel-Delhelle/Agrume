@@ -95,7 +95,7 @@ class UserServiceImplTest {
         User result = userServiceImpl.postUtilisateur(request);
 
         assertNotNull(result);
-        assertEquals("email@test.com", result.getEMail());
+        assertEquals("email@test.com", result.getEmail());
         verify(utilisateursRepository).save(any(Student.class));
     }
 
@@ -153,7 +153,7 @@ class UserServiceImplTest {
 
         User result = userServiceImpl.findByEMail(mail);
 
-        assertEquals(mail, result.getEMail());
+        assertEquals(mail, result.getEmail());
     }
 
     @Test
@@ -222,7 +222,7 @@ class UserServiceImplTest {
 
         assertEquals("New", result.getLastName());
         assertEquals("New", result.getFirstName());
-        assertEquals("new@test.com", result.getEMail());
+        assertEquals("new@test.com", result.getEmail());
         assertEquals("newHash", result.getHashedPassword());
     }
 
@@ -255,7 +255,7 @@ class UserServiceImplTest {
         User result = userServiceImpl.patchUtilisateur(id, request);
 
         assertEquals("Old", result.getLastName());
-        assertEquals("new@test.com", result.getEMail());
+        assertEquals("new@test.com", result.getEmail());
         assertEquals("oldHash", result.getHashedPassword());
     }
 }
