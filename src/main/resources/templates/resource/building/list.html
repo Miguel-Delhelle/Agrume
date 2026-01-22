@@ -41,7 +41,6 @@
                 <td class="py-3 px-6" th:text="${b.campus?.name}"></td>
                 <td class="py-3 px-6" th:text="${b.yearOfConstruction}"></td>
                 <td class="py-3 px-6 text-center space-x-2">
-                    <a th:href="@{/buildings/{id}(id=${b.id})}" class="text-blue-600 hover:text-blue-800 font-bold text-xs">Details</a>
                     <a th:href="@{/buildings/{id}/spaces(id=${b.id})}" class="text-green-600 hover:text-green-800 font-bold text-xs">Spaces</a>
                 </td>
             </tr>

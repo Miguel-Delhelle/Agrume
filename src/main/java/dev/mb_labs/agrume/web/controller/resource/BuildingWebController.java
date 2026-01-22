@@ -1,6 +1,7 @@
 package dev.mb_labs.agrume.web.controller.resource;
 
 import dev.mb_labs.agrume.domain.model.resource.Building;
+import dev.mb_labs.agrume.domain.model.resource.Campus;
 import dev.mb_labs.agrume.domain.service.resource.BuildingService;
 import dev.mb_labs.agrume.domain.service.resource.CampusService;
 import org.springframework.stereotype.Controller;
@@ -29,6 +30,14 @@ public class BuildingWebController {
     public String createForm(Model model) {
         model.addAttribute("building", new Building()); //empty building
         model.addAttribute("campuses", campusService.findAll()); //for dropdown
+        return "resource/building/form";
+    }
+
+    @GetMapping("/{id}/edit")
+    public String showEditForm(@PathVariable("id") Integer id, Model model) {
+        Building building = buildingService.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid campus Id:" + id));
+        model.addAttribute("building", building);
         return "resource/building/form";
     }
 

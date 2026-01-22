@@ -26,7 +26,7 @@ public class SecurityConfig {
                 //access rules
                 .authorizeHttpRequests(auth -> auth
                         //static resources (Tailwind, CSS, JS) and H2 console
-                        .requestMatchers("/css/**", "/js/**", "/images/**", "/assets/**", "/h2-console/**").permitAll()
+                        .requestMatchers("/css/**", "/js/**", "/images/**", "/assets/**", "/h2-console/**", "/error").permitAll()
 
                         //public pages (home, sign-in, sign-up, register action)
                         .requestMatchers("/", "/home", "/sign-in", "/sign-up", "/register").permitAll()

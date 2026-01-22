@@ -31,7 +31,7 @@
                 <select id="categorySelect" onchange="updateForm()" class="w-full border p-2 rounded bg-gray-100" disabled>
                     <option value="ROOM" selected>Room (Default)</option>
                 </select>
-                <p class="text-xs text-gray-500 mt-1">*Currently supports Room creation only</p>
+                <p class="text-xs text-gray-500 mt-1">*currently only supports Room creation*</p>
             </div>
         </div>
 
@@ -49,15 +49,46 @@
         <div class="mb-4">
             <label class="block font-bold mb-1">Type</label>
             <select th:field="*{typeSalle}" class="w-full border p-2 rounded">
+                <!-- teaching & study spaces -->
+                <option value="LectureHall">Lecture Hall</option>
                 <option value="Classroom">Classroom</option>
-                <option value="Office">Office</option>
+                <option value="SeminarRoom">Seminar Room</option>
+                <option value="TutorialRoom">Tutorial Room</option>
+                <option value="StudyRoom">Study Room</option>
+                <option value="LibraryRoom">Library Room</option>
+
+                <!-- labs & practical work -->
                 <option value="Lab">Lab</option>
+                <option value="ComputerLab">Computer Lab</option>
+                <option value="Workshop">Workshop</option>
+                <option value="Studio">Studio</option>
+
+                <!-- meetings & events -->
+                <option value="MeetingRoom">Meeting Room</option>
+                <option value="ConferenceRoom">Conference Room</option>
+                <option value="Auditorium">Auditorium</option>
+                <option value="Theatre">Theatre</option>
+                <option value="Cinema">Cinema</option>
+                <option value="ExhibitionSpace">Exhibition Space</option>
+
+                <!-- administrative & work -->
+                <option value="Office">Office</option>
+
+                <!-- social & leisure -->
+                <option value="Lounge">Lounge</option>
+                <option value="Cafeteria">Cafeteria</option>
+                <option value="Kitchen">Kitchen</option>
+                <option value="Shop">Shop</option>
+
+                <!-- utilities -->
+                <option value="LockerRoom">Locker Room</option>
                 <option value="Restroom">Restroom</option>
             </select>
+
         </div>
 
         <div id="roomFields" class="border-t pt-4 mt-4">
-            <h3 class="font-bold text-gray-600 mb-2">Room Details</h3>
+            <h3 class="font-bold text-gray-600 mb-2">Details</h3>
             <div class="mb-4">
                 <label class="block font-bold mb-1">Capacity</label>
                 <input type="number" th:field="*{capacity}" class="w-full border p-2 rounded">

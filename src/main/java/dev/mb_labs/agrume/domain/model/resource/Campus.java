@@ -110,6 +110,6 @@ public class Campus {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, city, location, latitude, longitude, buildings);
+        return Objects.hash(id, name, city, location, latitude, longitude);
     }
 }

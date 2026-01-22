@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/base}">
+<head><title>Buildings in Campus</title></head>
+<body>
+<h1 layout:fragment="page-title">
+    Buildings in <span th:text="${campus.name}" class="text-agrume-orange"></span>
+</h1>
+<div layout:fragment="content">
+    <a th:href="@{/campuses}" class="mb-4 inline-block text-gray-500 hover:text-black">&larr; Back to Campuses</a>
+
+    <div class="bg-white rounded shadow overflow-hidden">
+        <table class="min-w-full leading-normal">
+            <thead>
+            <tr class="bg-gray-100 text-gray-600 uppercase border-b text-sm">
+                <th class="py-3 px-6 text-left">Name</th>
+                <th class="py-3 px-6 text-left">Code</th>
+                <th class="py-3 px-6 text-left">Type</th>
+                <th class="py-3 px-6 text-left">Year</th>
+                <th class="py-3 px-6 text-left">More</th>
+            </tr>
+            </thead>
+            <tbody class="text-gray-700 text-sm">
+            <tr th:each="b : ${buildings}" class="border-b hover:bg-gray-50">
+                <td class="py-3 px-6 font-bold" th:text="${b.name}"></td>
+                <td class="py-3 px-6" th:text="${b.code}"></td>
+                <td class="py-3 px-6" th:text="${b.type}"></td>
+                <td class="py-3 px-6" th:text="${b.yearOfConstruction}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <div th:if="${#lists.isEmpty(buildings)}" class="p-8 text-center text-gray-500">
+            There are no buildings in this campus.
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -36,6 +36,14 @@ public class CampusWebController {
         return "resource/campus/form";
     }
 
+    @GetMapping("/{id}/buildings")
+    public String listBuildings(@PathVariable int id, Model model) {
+        Campus campus = campusService.findById(id).orElseThrow(() -> new IllegalArgumentException("Invalid Id"));
+        model.addAttribute("campus", campus);
+        model.addAttribute("buildings", campus.getBuildings());
+        return "resource/campus/buildings";
+    }
+
     @PostMapping("/save")
     public String saveCampus(@ModelAttribute("campus") Campus campus) {
         campusService.save(campus);
