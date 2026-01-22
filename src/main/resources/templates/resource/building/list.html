@@ -25,16 +25,19 @@
                 <th class="py-3 px-6 text-center">More</th>
             </tr>
             </thead>
+
             <tbody class="text-gray-600 text-sm">
             <tr th:each="b : ${buildings}" class="border-b border-gray-200 hover:bg-gray-50">
                 <td class="py-3 px-6 text-center flex justify-center space-x-2">
                     <div sec:authorize="hasRole('ADMINISTRATOR')">
-                        <a href="#" class="text-yellow-600 font-bold mr-2">Edit</a> <form th:action="@{/buildings/{id}/delete(id=${b.id})}" method="post" class="inline" onsubmit="return confirm('Delete?');">
-                        <button type="submit" class="text-red-500 font-bold">X</button>
-                    </form>
+                        <a th:href="@{/buildings/{id}/edit(id=${b.id})}" class="text-yellow-600 font-bold mr-2">Edit</a>
+                        <form th:action="@{/buildings/{id}/delete(id=${b.id})}" method="post" class="inline" onsubmit="return confirm('Delete building?');">
+                            <button type="submit" class="text-red-500 font-bold">Delete</button>
+                        </form>
                     </div>
                     <span sec:authorize="!hasRole('ADMINISTRATOR')" class="text-gray-400 italic">Read Only</span>
                 </td>
+
                 <td class="py-3 px-6 font-medium" th:text="${b.name}"></td>
                 <td class="py-3 px-6" th:text="${b.code}"></td>
                 <td class="py-3 px-6"><span class="bg-gray-200 py-1 px-2 rounded text-xs" th:text="${b.type}"></span></td>

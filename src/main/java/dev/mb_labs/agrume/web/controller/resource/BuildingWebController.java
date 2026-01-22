@@ -61,4 +61,10 @@ public class BuildingWebController {
         buildingService.save(building);
         return "redirect:/buildings";
     }
+
+    @PostMapping("/{id}/delete")
+    public String deleteBuilding(@PathVariable("id") Integer id) {
+        buildingService.deleteById(id);
+        return "redirect:/buildings";
+    }
 }

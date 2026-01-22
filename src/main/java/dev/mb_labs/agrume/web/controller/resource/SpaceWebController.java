@@ -1,9 +1,6 @@
 package dev.mb_labs.agrume.web.controller.resource;
 
-import dev.mb_labs.agrume.domain.model.resource.Space;
-import dev.mb_labs.agrume.domain.model.resource.Room;
-import dev.mb_labs.agrume.domain.model.resource.TechnicalSpace;
-import dev.mb_labs.agrume.domain.model.resource.CirculationSpace;
+import dev.mb_labs.agrume.domain.model.resource.*;
 import dev.mb_labs.agrume.domain.service.resource.SpaceService;
 import dev.mb_labs.agrume.domain.service.resource.BuildingService;
 import org.springframework.stereotype.Controller;
@@ -55,5 +52,19 @@ public class SpaceWebController {
     public String save(@ModelAttribute Room space) { //binding specifically to Room for now
         spaceService.save(space);
         return "redirect:/spaces";
+    }
+
+    @PostMapping("/{id}/delete")
+    public String deleteSpace(@PathVariable("id") Integer id) {
+        spaceService.deleteById(id);
+        return "redirect:/spaces";
+    }
+
+    @GetMapping("/{id}/edit")
+    public String showEditForm(@PathVariable("id") Integer id, Model model) {
+        Space space = spaceService.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid space Id:" + id));
+        model.addAttribute("space", space);
+        return "resource/space/form";
     }
 }
