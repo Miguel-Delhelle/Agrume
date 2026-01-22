@@ -48,7 +48,7 @@ public class UserServiceImpl implements UserService {
 
 
     @Transactional
-    private String hashPassword(String clearPassword){
+    public String hashPassword(String clearPassword){
         return passwordEncoder.encode(clearPassword);
     }
 
@@ -77,9 +77,10 @@ public class UserServiceImpl implements UserService {
 
     @Transactional
     public void delete(Integer id) {
-        User utilisateur = userRepository.findById(id)
+        User user = userRepository.findById(id)
                 .orElseThrow(() -> new UserDoesNotExistException(id));
-        userRepository.delete(utilisateur);
+        userRepository.delete(user);
+
     }
 
     @Transactional

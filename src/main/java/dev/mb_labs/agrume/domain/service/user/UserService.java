@@ -13,5 +13,6 @@ public interface UserService {
     User findByEMail(String email);
     List<User> searchByLastName(String lastName);
     boolean register(User user, String roleName);
+    void delete(Integer id);
 
 }
