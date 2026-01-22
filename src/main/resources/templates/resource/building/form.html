@@ -3,9 +3,18 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       layout:decorate="~{layout/base}">
-<head><title>Building Form</title></head>
+
+<head>
+    <title th:text="${building.id == 0} ? 'New Building' : 'Edit Building'">Building Form</title>
+</head>
+
 <body>
-<h1 layout:fragment="page-title">Create/Edit Building</h1>
+
+<h1 layout:fragment="page-title"
+    th:text="${building.id == 0} ? 'Create New Building' : 'Edit Building ' + ${building.name}">
+    Building Form
+</h1>
+
 <div layout:fragment="content" class="max-w-xl mx-auto bg-white p-8 rounded shadow">
     <form th:action="@{/buildings/save}" th:object="${building}" method="post">
         <input type="hidden" th:field="*{id}"/>

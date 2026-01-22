@@ -125,7 +125,7 @@ public class IcsDataToDomainPersist {
     private void persistRooms(Map<String, Room> roomMap) {
         for (Map.Entry<String, Room> entry : roomMap.entrySet()) {
             Room r = entry.getValue();
-            if (r.getTypeSalle() == null) r.setTypeSalle(SpaceType.Classroom);
+            if (r.getType() == null) r.setType(SpaceType.Classroom);
             entry.setValue(roomRepository.save(r));
         }
     }

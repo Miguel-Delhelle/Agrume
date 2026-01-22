@@ -11,7 +11,7 @@ import java.util.Objects;
         name = "category",
         discriminatorType = DiscriminatorType.STRING
 )
-public abstract class Space{
+public abstract class Space {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -71,11 +71,11 @@ public abstract class Space{
         this.capacity = capacity;
     }
 
-    public SpaceType getTypeSalle() {
+    public SpaceType getType() {
         return type;
     }
 
-    public void setTypeSalle(SpaceType spaceType) {
+    public void setType(SpaceType spaceType) {
         this.type = spaceType;
     }
 

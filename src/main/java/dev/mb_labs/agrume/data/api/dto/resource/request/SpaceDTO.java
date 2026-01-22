@@ -14,7 +14,7 @@ public record SpaceDTO(int id,
                 space.getNumber(),
                 space.getBuilding().getCode(),
                 space.getCapacity(),
-                space.getTypeSalle().name(),
+                space.getType().name(),
                 space.getFloor());
     }
 }

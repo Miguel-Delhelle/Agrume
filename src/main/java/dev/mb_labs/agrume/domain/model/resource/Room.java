@@ -18,8 +18,12 @@ public class Room extends Space {
         return wheelchairAccess;
     }
 
-    public void setWheelchairAccessible(boolean wheelchairAccessible) {
+    public void setWheelchairAccess(boolean wheelchairAccessible) {
         this.wheelchairAccess = wheelchairAccessible;
+    }
+
+    public boolean getWheelchairAccess() {
+        return this.wheelchairAccess;
     }
 
     public Room() {
@@ -28,7 +32,7 @@ public class Room extends Space {
 
     public Room(int number, int floor, SpaceType type, Integer capacity, String note, String location, Building building, boolean wheelchairAccess) {
         super(number, floor, type, capacity, note, location, building);
-        this.setWheelchairAccessible(wheelchairAccess);
+        this.setWheelchairAccess(wheelchairAccess);
     }
 
     @Override

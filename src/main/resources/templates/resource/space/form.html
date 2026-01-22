@@ -4,7 +4,9 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       layout:decorate="~{layout/base}">
 <head>
-    <title>Create Space</title>
+
+    <title th:text="${space.id == 0} ? 'New Space' : 'Edit Space'">Space Form</title>
+
     <script>
         function updateForm() {
             const category = document.getElementById("categorySelect").value;
@@ -15,10 +17,18 @@
     </script>
 </head>
 <body>
-<h1 layout:fragment="page-title">New Space</h1>
+
+<h1 layout:fragment="page-title"
+    th:text="${space.id == 0} ? 'Create New Space' : 'Edit Space number ' + ${space.number} + ' floor ' + ${space.floor}">
+    Space Form
+</h1>
+
 <div layout:fragment="content" class="max-w-xl mx-auto bg-white p-8 rounded shadow">
 
     <form th:action="@{/spaces/save}" th:object="${space}" method="post">
+
+        <input type="hidden" th:field="*{id}" />
+
         <div class="mb-4 flex gap-4">
             <div class="w-1/2">
                 <label class="block font-bold mb-1">Building</label>
@@ -29,7 +39,7 @@
             <div class="w-1/2">
                 <label class="block font-bold mb-1">Category</label>
                 <select id="categorySelect" onchange="updateForm()" class="w-full border p-2 rounded bg-gray-100" disabled>
-                    <option value="ROOM" selected>Room (Default)</option>
+                    <option value="ROOM" selected>Room</option>
                 </select>
                 <p class="text-xs text-gray-500 mt-1">*currently only supports Room creation*</p>
             </div>
@@ -48,7 +58,7 @@
 
         <div class="mb-4">
             <label class="block font-bold mb-1">Type</label>
-            <select th:field="*{typeSalle}" class="w-full border p-2 rounded">
+            <select th:field="*{type}" class="w-full border p-2 rounded">
                 <!-- teaching & study spaces -->
                 <option value="LectureHall">Lecture Hall</option>
                 <option value="Classroom">Classroom</option>
@@ -95,8 +105,8 @@
             </div>
             <div class="mb-4">
                 <label class="inline-flex items-center">
-                    <input type="checkbox" th:field="*{wheelchairAccessible}" class="form-checkbox h-5 w-5 text-orange-600">
-                    <span class="ml-2 text-gray-700">Wheelchair Accessible</span>
+                    <input type="checkbox" th:field="*{wheelchairAccess}" class="form-checkbox h-5 w-5 text-orange-600">
+                    <span class="ml-2 text-gray-700">Wheelchair accessible</span>
                 </label>
             </div>
         </div>

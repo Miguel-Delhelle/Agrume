@@ -49,7 +49,7 @@ public class SpaceWebController {
     }
 
     @PostMapping("/save")
-    public String save(@ModelAttribute Room space) { //binding specifically to Room for now
+    public String save(@ModelAttribute("space") Room space) { //binding specifically to Room for now
         spaceService.save(space);
         return "redirect:/spaces";
     }

@@ -25,8 +25,8 @@
                 <th class="py-2 px-6 text-left">Building</th>
                 <th class="py-2 px-6 text-left">Number</th>
                 <th class="py-2 px-6 text-left">Type</th>
-                <th class="py-2 px-6 text-left">Nom</th>
-                <th class="py-2 px-6 text-center">Wheelchair</th>
+                <th class="py-2 px-6 text-left">Capacity</th>
+                <th class="py-2 px-6 text-center">Wheelchair accessible</th>
             </tr>
             </thead>
 
@@ -44,11 +44,11 @@
 
                 <td class="py-2 px-6" th:text="${r.building?.name}"></td>
                 <td class="py-2 px-6 font-bold" th:text="${r.number}"></td>
-                <td class="py-2 px-6" th:text="${r.typeSalle}"></td>
-                <td class="py-2 px-6" th:text="${r.note}"></td>
+                <td class="py-2 px-6" th:text="${r.type}"></td>
+                <td class="py-2 px-6" th:text="${r.capacity}"></td>
                 <td class="py-2 px-6 text-center">
-                    <span th:if="${r.wheelchairAccessible}" class="text-green-500 font-bold">Yes</span>
-                    <span th:unless="${r.wheelchairAccessible}" class="text-gray-400">No</span>
+                    <span th:if="${r.wheelchairAccess}" class="text-green-500 font-bold">Yes</span>
+                    <span th:unless="${r.wheelchairAccess}" class="text-gray-400">No</span>
                 </td>
             </tr>
             </tbody>
@@ -76,7 +76,7 @@
                 </td>
                 <td class="py-2 px-6" th:text="${t.building?.name}"></td>
                 <td class="py-2 px-6 font-bold" th:text="${t.number}"></td>
-                <td class="py-2 px-6" th:text="${t.typeSalle}"></td>
+                <td class="py-2 px-6" th:text="${t.type}"></td>
                 <td class="py-2 px-6 text-center">
                     <span th:if="${t.restricted}" class="text-red-500 font-bold">RESTRICTED</span>
                     <span th:unless="${t.restricted}" class="text-green-500">Open</span>
@@ -107,7 +107,7 @@
                 </td>
                 <td class="py-2 px-6" th:text="${c.building?.name}"></td>
                 <td class="py-2 px-6 font-bold" th:text="${c.number}"></td>
-                <td class="py-2 px-6" th:text="${c.typeSalle}"></td>
+                <td class="py-2 px-6" th:text="${c.type}"></td>
                 <td class="py-2 px-6" th:text="${c.surfaceArea}"></td>
             </tr>
             </tbody>
