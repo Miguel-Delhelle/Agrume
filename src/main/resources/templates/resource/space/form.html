@@ -31,11 +31,18 @@
 
         <div class="mb-4 flex gap-4">
             <div class="w-1/2">
-                <label class="block font-bold mb-1">Building</label>
-                <select th:field="*{building}" class="w-full border p-2 rounded">
-                    <option th:each="b : ${buildings}" th:value="${b.id}" th:text="${b.name}"></option>
+                <label class="block font-bold mb-1" for="building">Building</label>
+                <select id="building" name="building" class="w-full border p-2 rounded" required>
+                    <option value="" th:selected="${space.building == null}" disabled> None </option>
+
+                    <option th:each="b : ${buildings}"
+                            th:value="${b.id}"
+                            th:text="${b.name}"
+                            th:selected="${space.building != null and b.id == space.building.id}">
+                    </option>
                 </select>
             </div>
+
             <div class="w-1/2">
                 <label class="block font-bold mb-1">Category</label>
                 <select id="categorySelect" onchange="updateForm()" class="w-full border p-2 rounded bg-gray-100" disabled>

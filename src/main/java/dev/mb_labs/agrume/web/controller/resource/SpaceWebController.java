@@ -65,6 +65,7 @@ public class SpaceWebController {
         Space space = spaceService.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid space Id:" + id));
         model.addAttribute("space", space);
+        model.addAttribute("buildings", buildingService.findAll());
         return "resource/space/form";
     }
 }

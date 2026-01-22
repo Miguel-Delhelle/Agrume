@@ -47,10 +47,17 @@
                 <option value="Other">Other</option>
             </select>
         </div>
+
         <div class="mb-6">
-            <label class="block font-bold mb-1">Campus</label>
-            <select th:field="*{campus}" class="w-full border p-2 rounded">
-                <option th:each="c : ${campuses}" th:value="${c.id}" th:text="${c.name}"></option>
+            <label class="block font-bold mb-1" for="campus">Campus</label>
+            <select id="campus" name="campus" class="w-full border p-2 rounded" required>
+                <option value="" th:selected="${building.campus == null}" disabled> None </option>
+
+                <option th:each="c : ${campuses}"
+                        th:value="${c.id}"
+                        th:text="${c.name}"
+                        th:selected="${building.campus != null and c.id == building.campus.id}">
+                </option>
             </select>
         </div>
 

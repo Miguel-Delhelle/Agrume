@@ -38,6 +38,7 @@ public class BuildingWebController {
         Building building = buildingService.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid campus Id:" + id));
         model.addAttribute("building", building);
+        model.addAttribute("campuses", campusService.findAll());
         return "resource/building/form";
     }
 
