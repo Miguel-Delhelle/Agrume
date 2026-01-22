@@ -4,7 +4,7 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-    <title layout:title-pattern="$CONTENT_TITLE - Agrume">Agrume</title>
+    <title layout:title-pattern="$CONTENT_TITLE - AGRUME">AGRUME</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -37,6 +37,12 @@
         <a href="/buildings" class="block px-4 py-2 rounded hover:bg-white/10 transition">Buildings</a>
         <a href="/spaces" class="block px-4 py-2 rounded hover:bg-white/10 transition">Spaces</a>
 
+        <div class="pt-4 pb-2 text-xs text-gray-400 uppercase font-semibold">Academic</div>
+        <a href="/degree-programs" class="block px-4 py-2 rounded hover:bg-white/10 transition">Degree Programs</a>
+        <a href="/departments" class="block px-4 py-2 rounded hover:bg-white/10 transition">Departments</a>
+        <a href="/courses" class="block px-4 py-2 rounded hover:bg-white/10 transition">Courses</a>
+        <a href="/sessions" class="block px-4 py-2 rounded hover:bg-white/10 transition">Sessions</a>
+
         <div sec:authorize="hasRole('ADMINISTRATOR')" class="pt-4 pb-2 text-xs text-gray-400 uppercase font-semibold">Admin</div>
         <a sec:authorize="hasRole('ADMINISTRATOR')" href="/users" class="block px-4 py-2 rounded hover:bg-white/10 transition">User Management</a>
     </nav>
@@ -51,7 +57,7 @@
 
 <main class="flex-1 flex flex-col overflow-y-auto">
     <header class="h-16 bg-white shadow-sm flex items-center px-8 justify-between">
-        <h1 class="text-2xl font-bold text-agrume-navy" layout:fragment="page-title">Agrume</h1>
+        <h1 class="text-2xl font-bold text-agrume-navy" layout:fragment="page-title">AGRUME</h1>
     </header>
 
     <div class="p-8">
