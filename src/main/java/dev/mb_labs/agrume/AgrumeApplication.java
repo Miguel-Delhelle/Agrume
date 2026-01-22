@@ -1,21 +1,10 @@
 package dev.mb_labs.agrume;
 
-import dev.mb_labs.agrume.domain.model.user.Role;
 import dev.mb_labs.agrume.data.repository.user.UserRepository;
-import dev.mb_labs.agrume.domain.service.ParseData.AcademicDataImportService;
-import dev.mb_labs.agrume.domain.service.ParseData.IcsFilesHandler.IcsFilesHandler;
-import dev.mb_labs.agrume.domain.service.ParseData.IcsFilesHandler.IcsFilesHandlerSys;
-import dev.mb_labs.agrume.domain.service.ParseData.IcsDataToDomain;
-import dev.mb_labs.agrume.domain.service.ParseData.ExtractIcsDataService;
-import dev.mb_labs.agrume.domain.service.user.UserServiceImpl;
+import dev.mb_labs.agrume.service.user.UserServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Profile;
-
-import java.util.List;
 
 @SpringBootApplication
 public class AgrumeApplication {
@@ -35,9 +24,9 @@ public class AgrumeApplication {
 //    public CommandLineRunner demo(AcademicDataImportService importService) {
 //        return args -> {
 //
-//            //importService.importFromLocalFile("./calM1_M2_Ico.ics");
+//            //importService.importFromLocalFile("./calM1_M2_Ico.ics_data");
 ////            ExtractIcsDataService parsingDataService = new ExtractIcsDataService();
-////            IcsFilesHandler filesHandler = new IcsFilesHandlerSys("./calM1_M2_Ico.ics");
+////            ics_files_handler filesHandler = new IcsFilesHandlerSys("./calM1_M2_Ico.ics_data");
 ////            List<String> stringList = parsingDataService.extractIcs(filesHandler);
 ////
 //////            System.out.println("Start Parse ICS");

@@ -1,0 +1,10 @@
+package dev.mb_labs.agrume.domain.dto.user.request;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Size;
+
+public record PatchUserRequest(String nom,
+                               String prenom,
+                               @Email String mail,
+                               @Size(min = 6) String clearPassword) {
+}

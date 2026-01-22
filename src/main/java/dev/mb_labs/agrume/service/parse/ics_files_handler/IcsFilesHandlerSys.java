@@ -1,0 +1,34 @@
+package dev.mb_labs.agrume.service.parse.ics_files_handler;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+
+/**
+ * Cette classe à pour but de transformer un chemin d'un répertoire contenant du Java passé en chaine de caractère
+ * Par un tableau de caractères ou un String contenant que du code Java.
+ *
+ * @author Miguel Delhelle
+ * @version 1.0
+ */
+public class IcsFilesHandlerSys implements IcsFilesHandler {
+
+    private Path path;
+
+    protected IcsFilesHandlerSys() throws IOException {
+    }
+
+    public IcsFilesHandlerSys(String path) throws IOException {
+        this.path = Paths.get(path);
+    }
+
+    public void setChemin(Path chemin) {
+        this.path = chemin;
+    }
+
+    @Override
+    public Path getPath() {
+        return path;
+    }
+}

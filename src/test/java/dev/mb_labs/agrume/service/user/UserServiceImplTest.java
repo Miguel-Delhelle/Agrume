@@ -1,10 +1,9 @@
 package dev.mb_labs.agrume.service.user;
 
 import dev.mb_labs.agrume.domain.model.user.*;
-import dev.mb_labs.agrume.domain.service.user.UserServiceImpl;
-import dev.mb_labs.agrume.data.api.dto.user.request.PatchUserRequest;
-import dev.mb_labs.agrume.data.api.dto.user.request.PutUserRequest;
-import dev.mb_labs.agrume.data.api.dto.user.request.RegisterUserRequest;
+import dev.mb_labs.agrume.domain.dto.user.request.PatchUserRequest;
+import dev.mb_labs.agrume.domain.dto.user.request.PutUserRequest;
+import dev.mb_labs.agrume.domain.dto.user.request.RegisterUserRequest;
 import dev.mb_labs.agrume.common.exception.auth.EMailAlreadyUsedException;
 import dev.mb_labs.agrume.common.exception.user.UserDoesNotExistException;
 import dev.mb_labs.agrume.common.exception.user.UserNotFoundException;
