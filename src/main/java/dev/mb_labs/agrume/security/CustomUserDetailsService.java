@@ -1,4 +1,4 @@
-package dev.mb_labs.agrume.domain.security;
+package dev.mb_labs.agrume.security;
 
 import dev.mb_labs.agrume.data.repository.user.UserRepository;
 import dev.mb_labs.agrume.domain.model.user.User;
@@ -21,10 +21,6 @@ public class CustomUserDetailsService implements UserDetailsService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + email));
 
-        return org.springframework.security.core.userdetails.User.builder()
-                .username(user.getEmail())
-                .password(user.getHashedPassword())
-                .roles(user.getRole().name().toUpperCase())
-                .build();
+        return new AgrumeUserDetails(user);
     }
 }

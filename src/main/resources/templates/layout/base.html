@@ -4,7 +4,7 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-    <title layout:title-pattern="$CONTENT_TITLE - AGRUME">AGRUME</title>
+    <title>AGRUME</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -48,7 +48,13 @@
     </nav>
 
     <div class="p-4 bg-black/20 text-sm text-center">
-        <div class="mb-2">Logged in as: <span sec:authentication="name" class="font-bold text-agrume-orange"></span></div>
+        <div class="mb-2">
+            <div class="font-bold text-white">
+                <span sec:authentication="principal.firstName">First name</span>
+                <span sec:authentication="principal.lastName">Last name</span>
+            </div>
+            <div class="text-xs text-agrume-orange" sec:authentication="name">user.name@mail.com</div>
+        </div>
         <form th:action="@{/logout}" method="post">
             <button type="submit" class="text-xs text-gray-300 hover:text-white underline">Logout</button>
         </form>
