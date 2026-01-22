@@ -20,19 +20,19 @@
     <div sec:authorize="hasRole('ADMINISTRATOR')" class="bg-white p-6 rounded shadow mb-8 border-l-4 border-purple-600">
         <div class="flex items-center justify-between mb-4">
             <div>
-                <h3 class="text-xl font-bold text-gray-800">Administration</h3>
-                <p class="text-gray-500 text-sm">Importer un fichier ICS pour mettre à jour les cours et utilisateurs.</p>
+                <h3 class="text-xl font-bold text-gray-800">ICS Import feature</h3>
+                <p class="text-gray-500 text-sm">Import an iCalendar (.ics / .iCal / ...) file to create resources, academic instances, and users automatically.</p>
             </div>
         </div>
 
         <form th:action="@{/admin/import/ics}" method="post" enctype="multipart/form-data" class="flex flex-col sm:flex-row items-end gap-4">
             <div class="w-full">
-                <label class="block text-gray-700 text-sm font-bold mb-2" for="file_input">Fichier ICS</label>
+                <label class="block text-red-700 text-sm font-bold mb-4" for="file_input">NOT WORKING, NEEDS FIXING (we're working on that)</label>
                 <input class="block w-full text-sm text-gray-900 border border-gray-300 rounded cursor-pointer bg-gray-50 focus:outline-none file:mr-4 file:py-2 file:px-4 file:rounded-l file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100"
                        id="file_input" type="file" name="file" accept=".ics" required>
             </div>
             <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-6 rounded shadow transition whitespace-nowrap">
-                Lancer l'import
+                RUN
             </button>
         </form>
     </div>
